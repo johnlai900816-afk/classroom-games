@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社交 LV.2 開球遊戲</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root { --ink:#16150F; --yel:#FFD335; --cream:#FCFBF5; --paper:#fff; --grey:#55534B; --red:#C0392B; --green:#1E8449; }
+* { box-sizing: border-box; }
+html, body { margin:0; padding:0; }
+body { font-family:"Noto Sans TC","Microsoft JhengHei","微軟正黑體",sans-serif; background:var(--cream); color:var(--ink); font-size:20px; line-height:1.6; min-height:100vh; }
+button { font-family:inherit; cursor:pointer; }
+.wrap { max-width:1180px; margin:0 auto; padding:16px 20px 40px; }
+/* 報頭 */
+.nameplate { display:flex; align-items:center; gap:16px; border-bottom:5px solid var(--ink); padding-bottom:10px; margin-bottom:14px; }
+.logo-sq { width:56px; height:56px; flex:none; background:var(--yel); border:3px solid var(--ink); border-radius:10px; display:grid; place-items:center; font-size:30px; font-weight:900; box-shadow:5px 5px 0 var(--ink); }
+.np-series { font-size:13px; font-weight:700; letter-spacing:.25em; color:var(--grey); }
+.np-title { font-size:28px; font-weight:900; line-height:1.2; }
+.np-lv { margin-left:auto; border:3px solid var(--ink); border-radius:8px; font-weight:900; font-size:18px; padding:2px 12px; }
+/* 分頁 */
+.tabs { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+.tab { border:3px solid var(--ink); background:var(--paper); border-radius:10px; padding:6px 18px; font-size:19px; font-weight:900; box-shadow:4px 4px 0 var(--ink); transition:.08s; }
+.tab.on { background:var(--yel); transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+.tab:active { transform:translate(4px,4px); box-shadow:0 0 0 var(--ink); }
+.panel { display:none; }
+.panel.on { display:block; }
+/* 佈局 */
+.grid { display:grid; grid-template-columns:1fr 300px; gap:16px; align-items:start; }
+@media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+.card { background:var(--paper); border:3px solid var(--ink); border-radius:14px; padding:18px 22px; box-shadow:6px 6px 0 var(--ink); }
+.card + .card { margin-top:14px; }
+.sec { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:900; margin:0 0 10px; }
+.sec .tag { background:var(--ink); color:#fff; border-radius:6px; font-size:14px; padding:2px 10px; letter-spacing:.15em; font-weight:700; }
+.sec small { font-weight:700; font-size:15px; color:var(--grey); }
+.scene { font-size:30px; font-weight:700; line-height:1.5; min-height:120px; display:flex; align-items:center; font-family:"LXGW WenKai TC","Noto Sans TC",serif; }
+.scene.small { font-size:24px; min-height:80px; }
+.btnrow { display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; }
+.btn { border:3px solid var(--ink); background:var(--paper); border-radius:12px; padding:10px 22px; font-size:22px; font-weight:900; box-shadow:5px 5px 0 var(--ink); transition:.08s; }
+.btn:active, .btn.down { transform:translate(4px,4px); box-shadow:1px 1px 0 var(--ink); }
+.btn.yel { background:var(--yel); }
+.btn.big { font-size:34px; padding:18px 40px; }
+.btn.g { background:#DDF3E4; }
+.btn.r { background:#F9DAD6; }
+.btn.sm { font-size:16px; padding:4px 12px; box-shadow:3px 3px 0 var(--ink); }
+.btn.sm:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+.btn:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+.result { margin-top:14px; border:3px dashed var(--grey); border-radius:12px; padding:12px 18px; font-size:20px; display:none; }
+.result.show { display:block; }
+.result.ok { border-color:var(--green); border-style:solid; background:#EAF7EE; }
+.result.bad { border-color:var(--red); border-style:solid; background:#FCEEEC; }
+.result b { font-weight:900; }
+.mark { background:var(--yel); padding:0 4px; font-weight:700; }
+.muted { color:var(--grey); font-size:16px; }
+/* 計分板 */
+.player { display:flex; align-items:center; gap:8px; margin:6px 0; }
+.player input { flex:1; min-width:0; border:none; border-bottom:2px solid var(--ink); font-family:inherit; font-size:19px; font-weight:700; background:transparent; padding:2px 4px; }
+.player .score { width:44px; text-align:center; font-size:26px; font-weight:900; }
+.player.hi { background:#FFF3C2; border-radius:8px; }
+/* 燈 */
+.lamp { display:inline-grid; place-items:center; width:64px; height:64px; border-radius:50%; border:3px solid var(--ink); font-weight:900; font-size:22px; }
+.lamp.g { background:#57C47A; } .lamp.r { background:#E8695B; }
+/* AI 同學 */
+.persona { display:flex; gap:18px; align-items:center; }
+.avatar { width:96px; height:96px; flex:none; border:3px solid var(--ink); border-radius:16px; background:var(--yel); display:grid; place-items:center; font-size:44px; font-weight:900; box-shadow:5px 5px 0 var(--ink); }
+.pname { font-size:30px; font-weight:900; }
+.clue { margin-top:6px; }
+.clue span { display:inline-block; border:2px solid var(--ink); border-radius:999px; padding:0 12px; margin:2px 4px 2px 0; font-size:17px; font-weight:700; background:var(--cream); }
+.clue span.ck { background:var(--ink); color:#fff; border-color:var(--ink); }
+.blur { filter:blur(6px); user-select:none; }
+.chat { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+.bub { max-width:85%; border:3px solid var(--ink); border-radius:14px; padding:8px 16px; font-size:22px; line-height:1.5; }
+.bub.ai { align-self:flex-start; background:var(--paper); border-bottom-left-radius:2px; }
+.bub.me { align-self:flex-end; background:var(--yel); border-bottom-right-radius:2px; }
+.bub.sys { align-self:center; border:none; background:transparent; color:var(--grey); font-size:16px; padding:0; }
+.inrow { display:flex; gap:10px; margin-top:12px; }
+.inrow input { flex:1; border:3px solid var(--ink); border-radius:12px; font-family:inherit; font-size:22px; padding:8px 14px; }
+.judge { margin-top:12px; display:none; }
+.judge.show { display:block; }
+.jgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:8px 0; }
+.jitem { border:3px solid var(--ink); border-radius:12px; padding:8px; text-align:center; font-weight:900; font-size:19px; }
+.jitem.ok { background:#DDF3E4; } .jitem.no { background:#F9DAD6; }
+.stars { font-size:40px; letter-spacing:.15em; color:var(--ink); }
+.step { display:inline-block; border:3px solid var(--ink); border-radius:8px; background:var(--yel); padding:0 10px; font-weight:900; margin-right:6px; }
+/* 設定 */
+label.f { display:block; font-weight:700; margin-top:10px; font-size:17px; }
+input.f, select.f { width:100%; border:3px solid var(--ink); border-radius:10px; font-family:inherit; font-size:18px; padding:6px 12px; }
+.status { margin-top:10px; font-size:16px; color:var(--grey); }
+.status.ok { color:var(--green); font-weight:700; } .status.bad { color:var(--red); font-weight:700; }
+ol.how { padding-left:24px; font-size:17px; line-height:1.7; margin:0; }
+.pill { display:inline-block; border:2px solid var(--ink); border-radius:999px; padding:0 10px; font-size:14px; font-weight:700; background:var(--cream); vertical-align:middle; }
+.pill.on { background:#DDF3E4; }
+</style>
+</head>
+<body>
+<div id="openWarn" style="display:none;background:#FCEEEC;border:3px solid #C0392B;border-radius:12px;padding:10px 16px;margin:10px 20px 0;font-weight:700;font-size:18px">這個頁面被包在另一個視窗裡（例如 OneDrive 或 Teams 的預覽），遊戲會被瀏覽器擋住。請把檔案下載到電腦，在檔案上按右鍵，選「開啟檔案」→ Google Chrome。</div>
+<div class="wrap">
+  <div class="nameplate">
+    <div class="logo-sq">社</div>
+    <div>
+      <div class="np-series">攻略本｜社會技巧</div>
+      <div class="np-title">開球遊戲：紅綠燈快答、AI 同學</div>
+    </div>
+    <div class="np-lv">LV.2</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-p="light">紅綠燈快答</button>
+    <button class="tab" data-p="ai">AI 同學</button>
+    <button class="tab" data-p="set">設定 <span id="keyPill" class="pill">未連線</span></button>
+  </div>
+
+  <!-- ===== 紅綠燈快答 ===== -->
+  <div class="panel on" id="p-light">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="sec"><span class="tag">情境卡</span>第 <span id="lqNo">0</span> 題<small id="lqSrc"></small></div>
+          <div class="scene" id="lqScene">按「抽一張」開始。</div>
+          <div class="btnrow">
+            <button class="btn big g" id="btnG">綠燈：可以說</button>
+            <button class="btn big r" id="btnR">紅燈：晚點再說</button>
+          </div>
+          <div class="result" id="lqRes"></div>
+          <div class="btnrow">
+            <button class="btn yel" id="lqDraw">抽一張</button>
+            <button class="btn" id="lqAI">AI 出題</button>
+            <button class="btn" id="lqWho">隨機點人</button>
+            <span class="muted" style="align-self:center" id="lqWhoName"></span>
+          </div>
+        </div>
+        <div class="card" id="lqTopicCard" style="display:none">
+          <div class="sec"><span class="tag">綠燈了</span>接著開球<small>名字＋打招呼＋一個問題</small></div>
+          <div class="scene small" id="lqTopic"></div>
+          <div class="btnrow"><button class="btn sm" id="lqTopicNext">換一個話題</button></div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="sec"><span class="tag">戰績</span></div>
+          <div id="board"></div>
+          <div class="btnrow"><button class="btn sm" id="boardReset">歸零</button></div>
+        </div>
+        <div class="card">
+          <div class="sec"><span class="tag">老師怎麼用</span></div>
+          <ol class="how">
+            <li>學生人手一張綠卡一張紅卡，看情境後舉牌。</li>
+            <li>老師點答案揭曉，答對的人加一分。</li>
+            <li>綠燈題會跳出話題卡，點到的人要當場開球一句。</li>
+            <li>題庫抽完就按 AI 出題，沒連線會自動用題庫。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AI 同學 ===== -->
+  <div class="panel" id="p-ai">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="sec"><span class="tag">AI 同學</span><small>先看燈，再開口</small></div>
+          <div class="persona">
+            <div class="avatar" id="aiAvatar">？</div>
+            <div style="flex:1">
+              <div class="pname" id="aiName">按「抽一個同學」</div>
+              <div class="scene small" id="aiScene" style="min-height:60px"></div>
+              <div class="clue" id="aiClue"></div>
+            </div>
+          </div>
+          <div class="btnrow">
+            <button class="btn yel" id="aiDraw">抽一個同學</button>
+            <button class="btn" id="aiGen">AI 生成同學</button>
+            <button class="btn sm" id="aiClueBtn">顯示觀察線索</button>
+          </div>
+        </div>
+
+        <div class="card" id="aiStep1" style="display:none">
+          <div class="sec"><span class="step">1</span>看燈：現在可以找他說話嗎？</div>
+          <div class="btnrow">
+            <button class="btn big g" id="aiG">綠燈</button>
+            <button class="btn big r" id="aiR">紅燈</button>
+          </div>
+          <div class="result" id="aiLightRes"></div>
+        </div>
+
+        <div class="card" id="aiStep2" style="display:none">
+          <div class="sec"><span class="step">2</span>開球：對他說一句話 <small>名字＋打招呼＋一個問題</small></div>
+          <div class="chat" id="chat"></div>
+          <div class="inrow">
+            <input id="aiInput" placeholder="小明，嗨，你……嗎？" autocomplete="off">
+            <button class="btn" id="aiMic" title="用說的">🎤</button>
+            <button class="btn yel" id="aiSend">投球</button>
+          </div>
+          <div class="judge" id="judge">
+            <div class="jgrid">
+              <div class="jitem" id="jName">名字</div>
+              <div class="jitem" id="jGreet">打招呼</div>
+              <div class="jitem" id="jQ">一個問題</div>
+            </div>
+            <div><span class="stars" id="jStars">☆☆☆</span> <span id="jTip" style="font-size:20px;font-weight:700"></span></div>
+          </div>
+          <div class="btnrow">
+            <button class="btn sm" id="aiMore" style="display:none">再接一球</button>
+            <button class="btn sm" id="aiRetry" style="display:none">重投一次</button>
+            <button class="btn sm" id="aiNext" style="display:none">換下一個同學</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="sec"><span class="tag">戰績</span></div>
+          <div id="board2"></div>
+        </div>
+        <div class="card">
+          <div class="sec"><span class="tag">老師怎麼用</span></div>
+          <ol class="how">
+            <li>一次一個學生上場，其他人當觀察員。</li>
+            <li>先判斷燈，紅燈的同學會過一下變成有空。</li>
+            <li>學生用打字或按麥克風說出開場白，AI 同學會回話並給星。</li>
+            <li>三顆星加一分，戰報填在講義第 4 頁。</li>
+            <li>沒連線也能玩，AI 同學會用內建回話。</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 設定 ===== -->
+  <div class="panel" id="p-set">
+    <div class="grid">
+      <div class="card">
+        <div class="sec"><span class="tag">連線</span>Gemini API<small>金鑰只存在這台電腦的瀏覽器裡</small></div>
+        <label class="f">API 金鑰</label>
+        <input class="f" id="setKey" type="password" placeholder="AIza…">
+        <label class="f">模型</label>
+        <input class="f" id="setModel" value="gemini-2.5-flash">
+        <div class="btnrow">
+          <button class="btn yel" id="setSave">儲存並測試</button>
+          <button class="btn" id="setClear">清除金鑰</button>
+        </div>
+        <div class="status" id="setStatus">尚未設定。沒有金鑰也能玩，只是不能用 AI 出題和 AI 生成同學。</div>
+      </div>
+      <div class="card">
+        <div class="sec"><span class="tag">學生名單</span></div>
+        <div id="board3"></div>
+        <div class="muted">名字直接改，會自動記住。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+try{ if(window.top!==window.self || /^(blob|data):/.test(location.protocol)) document.getElementById("openWarn").style.display="block"; }catch(e){ document.getElementById("openWarn").style.display="block"; }
+/* ================= 資料 ================= */
+const LIGHTS = [
+  {t:"下課時間，隔壁的同學正在看窗外發呆。", g:true, r:"下課，眼睛沒在忙，手也沒在忙。"},
+  {t:"老師正在講台上講解重要的數學題。", g:false, r:"上課時間，先安靜。"},
+  {t:"午餐時間，大家在座位上吃便當，同學抬頭看了你一眼。", g:true, r:"吃飯時間輕鬆，他也看到你了。"},
+  {t:"同學趴在桌上，閉著眼睛，看起來很不舒服。", g:false, r:"他需要休息。最多問一句「你還好嗎」。"},
+  {t:"放學排隊等公車，隊伍動得很慢。", g:true, r:"等待時間最適合聊天。"},
+  {t:"同學戴著耳機，皺眉盯著手機打遊戲。", g:false, r:"戴耳機加上很專心，等他拿下耳機再說。"},
+  {t:"圖書館裡，同學正在書架前找書。", g:false, r:"圖書館要安靜，而且他在忙。"},
+  {t:"體育課剛結束，大家一起走回教室。", g:true, r:"走路的時候放鬆，可以聊。"},
+  {t:"同學正在跟另一個人講話，講得很起勁。", g:false, r:"不要打斷別人的對話，等他們講完。"},
+  {t:"掃地時間，你和同學一起掃走廊。", g:true, r:"一起做事的時候，邊做邊聊剛剛好。"},
+  {t:"同學被老師叫到講台前問話。", g:false, r:"他在跟老師講話，不能插進去。"},
+  {t:"下課了，同學拿著新買的卡片在看，旁邊沒人。", g:true, r:"他有空，而且卡片就是現成的話題。"},
+  {t:"同學正在寫作業，手一直沒有停下來。", g:false, r:"手在忙，等他寫完。"},
+  {t:"朝會結束，大家在走廊等著進教室。", g:true, r:"等待的時間，大家都有空。"},
+  {t:"同學剛被老師罵完，臉很臭地走回座位。", g:false, r:"他心情不好，等他冷靜一下。"},
+  {t:"福利社門口排隊，前面的同學回頭看你。", g:true, r:"排隊等待，他也看到你了。"},
+];
+const TOPICS = [
+  "你週末有去哪裡玩嗎？","你最近有看什麼好看的影片嗎？","你平常喜歡玩什麼遊戲？","你今天午餐吃什麼？好吃嗎？",
+  "你最喜歡哪一種零食？","剛剛那堂課你聽得懂嗎？","你覺得哪一堂課最有趣？","今天好熱喔，你會不會很想喝冰的？",
+  "你等一下回家要做什麼？","你有養寵物嗎？","你喜歡哪一隊的球員？","你的鉛筆盒是在哪裡買的？",
+];
+const PERSONAS = [
+  {n:"小明", likes:["籃球","手遊"], busy:"正在跟隔壁同學講話，講得很起勁。", free:"下課了，靠在窗邊看操場上的人打球。", bc:["眼睛看著同學","嘴巴一直在講","下課時間"], fc:["眼睛看操場","手沒在忙","下課時間"]},
+  {n:"小美", likes:["畫畫","貓"], busy:"低頭在畫本上畫東西，手一直沒停。", free:"畫完了，正在收色鉛筆，抬頭看了你一眼。", bc:["眼睛盯著畫本","手一直在動","下課時間"], fc:["眼睛看到你了","手在收東西","下課時間"]},
+  {n:"阿哲", likes:["寶可夢","吃東西"], busy:"", free:"下課了，坐在位子上翻寶可夢卡片，旁邊沒人。", bc:[], fc:["眼睛看卡片，偶爾抬頭","手在翻卡片","下課時間"]},
+  {n:"小安", likes:["看動漫","唱歌"], busy:"戴著耳機，閉著眼睛在聽音樂。", free:"把耳機拿下來了，正在發呆。", bc:["眼睛閉著","戴著耳機","下課時間"], fc:["眼睛看前面","耳機拿下來了","下課時間"]},
+  {n:"小翔", likes:["跑步","恐龍"], busy:"", free:"體育課剛結束，跟大家一起走回教室，一邊擦汗。", bc:[], fc:["眼睛看路","手在擦汗","下課走路中"]},
+  {n:"小雨", likes:["看小說","甜點"], busy:"在圖書館書架前找書。", free:"借完書走出圖書館，手上拿著一本小說。", bc:["眼睛在找書","手在翻書","在圖書館裡"], fc:["眼睛看前面","手拿著書","走廊上"]},
+  {n:"阿凱", likes:["電動","YouTube"], busy:"", free:"午餐時間，一邊吃便當一邊看著大家。", bc:[], fc:["眼睛看大家","手在吃飯","午餐時間"]},
+  {n:"小婷", likes:["跳舞","偶像"], busy:"剛被老師叫去講台問話。", free:"從講台回來了，鬆了一口氣坐下。", bc:["眼睛看老師","站在講台前","老師在跟他講話"], fc:["眼睛看前面","手放桌上","下課時間"]},
+];
+const GREETS = ["嗨","哈囉","早安","午安","你好","安安","嘿","早","哈囉","嗨嗨","你好啊"];
+const QMARK = /[？?]|嗎|呢|什麼|甚麼|哪|幾|有沒有|要不要|會不會|好不好|怎麼/;
+
+/* ================= 狀態 ================= */
+const LS = { get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }, del(k){ try{ localStorage.removeItem(k); }catch(e){} } };
+const S = {
+  players: JSON.parse(LS.get("sk_players")||"null") || [{n:"學生一",s:0},{n:"學生二",s:0},{n:"學生三",s:0},{n:"學生四",s:0}],
+  key: LS.get("gm_key")||"", model: LS.get("gm_model")||"gemini-2.5-flash",
+  lqPool: [], lqNo:0, lqCur:null, lqAnswered:false,
+  ai:null, aiPhase:"idle", chat:[], turns:0,
+};
+const $ = id => document.getElementById(id);
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function savePlayers(){ LS.set("sk_players", JSON.stringify(S.players)); }
+
+/* ================= 分頁 ================= */
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); $("p-"+b.dataset.p).classList.add("on");
+});
+
+/* ================= 計分板 ================= */
+function renderBoards(){
+  const max = Math.max(...S.players.map(p=>p.s));
+  ["board","board2","board3"].forEach(id=>{
+    const el=$(id); el.innerHTML="";
+    S.players.forEach((p,i)=>{
+      const row=document.createElement("div"); row.className="player"+(p.s>0&&p.s===max?" hi":"");
+      row.innerHTML=`<input value="${esc(p.n)}" data-i="${i}"><span class="score">${p.s}</span>`+
+        (id==="board3"?"":`<button class="btn sm yel" data-i="${i}" data-d="1">＋</button><button class="btn sm" data-i="${i}" data-d="-1">－</button>`);
+      el.appendChild(row);
+    });
+  });
+  document.querySelectorAll(".player input").forEach(inp=>inp.onchange=e=>{ S.players[+e.target.dataset.i].n=e.target.value.trim()||("學生"+(+e.target.dataset.i+1)); savePlayers(); renderBoards(); });
+  document.querySelectorAll(".player button").forEach(b=>b.onclick=e=>{ const p=S.players[+b.dataset.i]; p.s=Math.max(0,p.s+(+b.dataset.d)); savePlayers(); renderBoards(); });
+}
+$("boardReset").onclick=()=>{ if(confirm("戰績歸零？")){ S.players.forEach(p=>p.s=0); savePlayers(); renderBoards(); } };
+renderBoards();
+
+/* ================= Gemini ================= */
+async function gemini(prompt, schema){
+  if(!S.key) throw new Error("no-key");
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(S.model)}:generateContent?key=${encodeURIComponent(S.key)}`;
+  const body={ contents:[{parts:[{text:prompt}]}], generationConfig:{ temperature:0.9, responseMimeType:"application/json", responseSchema:schema } };
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  const j=await r.json();
+  return JSON.parse(j.candidates[0].content.parts[0].text);
+}
+function setKeyPill(){ const p=$("keyPill"); p.textContent=S.key?"已連線":"未連線"; p.classList.toggle("on",!!S.key); }
+$("setKey").value=S.key; $("setModel").value=S.model; setKeyPill();
+$("setSave").onclick=async()=>{
+  S.key=$("setKey").value.trim(); S.model=$("setModel").value.trim()||"gemini-2.5-flash";
+  LS.set("gm_key",S.key); LS.set("gm_model",S.model); setKeyPill();
+  const st=$("setStatus"); st.className="status"; st.textContent="測試中…";
+  try{ const r=await gemini("回傳 JSON：{ok:true}",{type:"OBJECT",properties:{ok:{type:"BOOLEAN"}},required:["ok"]}); st.className="status ok"; st.textContent="連線成功，AI 出題和 AI 同學都可以用了。"; }
+  catch(e){ st.className="status bad"; st.textContent="連線失敗："+e.message+(e.message.includes("404")?"。模型名稱不存在，請改成 gemini-2.5-flash 或 gemini-2.0-flash。":e.message.includes("400")||e.message.includes("403")?"。金鑰不對或沒有權限，請重新複製金鑰。":e.message.includes("429")?"。今天額度用完了，等一下再試。":"。檢查金鑰、模型名稱或網路。"); }
+};
+$("setClear").onclick=()=>{ S.key=""; LS.del("gm_key"); $("setKey").value=""; setKeyPill(); $("setStatus").className="status"; $("setStatus").textContent="已清除。"; };
+
+/* ================= 紅綠燈快答 ================= */
+function lqShow(card, src){
+  S.lqCur=card; S.lqAnswered=false; S.lqNo++;
+  $("lqNo").textContent=S.lqNo; $("lqSrc").textContent=src;
+  $("lqScene").textContent=card.t;
+  const res=$("lqRes"); res.className="result"; res.innerHTML="";
+  $("lqTopicCard").style.display="none";
+  $("btnG").disabled=$("btnR").disabled=false;
+}
+function lqDrawBank(){
+  if(!S.lqPool.length) S.lqPool=[...LIGHTS].sort(()=>Math.random()-.5);
+  lqShow(S.lqPool.pop(),"題庫");
+}
+$("lqDraw").onclick=lqDrawBank;
+$("lqAI").onclick=async()=>{
+  const b=$("lqAI"); b.disabled=true; b.textContent="AI 想題目中…";
+  try{
+    const wantG = Math.random()<0.5;
+    const d=await gemini(`你是台灣國中資源班的社會技巧老師。請生成一個發生在國中校園的日常情境（20到40個字，繁體中文，具體描述對方在做什麼、眼睛和手的狀態、是什麼時間），用來讓學生判斷「現在適不適合走過去找對方聊天」。這一題請設計成${wantG?"適合聊天（canTalk=true）":"不適合聊天（canTalk=false）"}。reason 用一句話說明線索，20字內。`,
+      {type:"OBJECT",properties:{text:{type:"STRING"},canTalk:{type:"BOOLEAN"},reason:{type:"STRING"}},required:["text","canTalk","reason"]});
+    lqShow({t:d.text,g:!!d.canTalk,r:d.reason},"AI 出題");
+  }catch(e){ lqDrawBank(); $("lqSrc").textContent= e.message==="no-key"?"題庫（尚未設定金鑰）":"題庫（AI 連線失敗）"; }
+  b.disabled=false; b.textContent="AI 出題";
+}
+function lqAnswer(g){
+  if(!S.lqCur||S.lqAnswered) return; S.lqAnswered=true;
+  $("btnG").disabled=$("btnR").disabled=true;
+  const ok=g===S.lqCur.g, res=$("lqRes");
+  res.className="result show "+(ok?"ok":"bad");
+  res.innerHTML=`<span class="lamp ${S.lqCur.g?"g":"r"}">${S.lqCur.g?"綠":"紅"}</span>　<b>${ok?"答對了":"再看一次線索"}</b>　${esc(S.lqCur.r)}`;
+  if(S.lqCur.g){ $("lqTopicCard").style.display="block"; lqTopic(); }
+}
+function lqTopic(){ $("lqTopic").textContent="（名字），（打招呼），"+rnd(TOPICS); }
+$("lqTopicNext").onclick=lqTopic;
+$("btnG").onclick=()=>lqAnswer(true); $("btnR").onclick=()=>lqAnswer(false);
+$("lqWho").onclick=()=>{ $("lqWhoName").textContent="請 "+rnd(S.players).n+" 回答"; };
+document.addEventListener("keydown",e=>{
+  if(!$("p-light").classList.contains("on")||e.target.tagName==="INPUT") return;
+  if(e.key==="g"||e.key==="G"||e.key==="ArrowLeft") lqAnswer(true);
+  if(e.key==="r"||e.key==="R"||e.key==="ArrowRight") lqAnswer(false);
+  if(e.key===" "||e.key==="Enter"){ e.preventDefault(); lqDrawBank(); }
+});
+
+/* ================= AI 同學 ================= */
+function aiShow(p, src){
+  S.ai=p; S.aiPhase="light"; S.chat=[]; S.turns=0;
+  $("aiAvatar").textContent=p.n.slice(-1);
+  $("aiName").innerHTML=esc(p.n)+`<span class="muted" style="margin-left:10px">${src}</span>`;
+  $("aiScene").textContent = p.g ? p.free : p.busy;
+  renderClue(p.g);
+  $("aiClue").classList.add("blur"); $("aiClueBtn").textContent="顯示觀察線索";
+  $("aiStep1").style.display="block"; $("aiStep2").style.display="none";
+  const r=$("aiLightRes"); r.className="result"; r.innerHTML="";
+  $("aiG").disabled=$("aiR").disabled=false;
+  $("chat").innerHTML=""; $("judge").className="judge"; $("aiInput").value="";
+  ["aiMore","aiRetry","aiNext"].forEach(id=>$(id).style.display="none");
+}
+function renderClue(free){
+  const p=S.ai; if(!p) return;
+  const cl = (free ? p.fc : p.bc) || [];
+  const likes = Array.isArray(p.likes)?p.likes:[String(p.likes||"")];
+  $("aiClue").innerHTML = `<span class="ck">看燈</span>` + cl.map(c=>`<span>${esc(c)}</span>`).join("")
+    + `<span class="ck">他喜歡</span>` + likes.map(l=>`<span>${esc(l)}</span>`).join("");
+}
+$("aiClueBtn").onclick=()=>{ const c=$("aiClue"); c.classList.toggle("blur"); $("aiClueBtn").textContent=c.classList.contains("blur")?"顯示觀察線索":"隱藏觀察線索"; };
+$("aiDraw").onclick=()=>{ const p={...rnd(PERSONAS)}; if(p.busy && Math.random()<0.5) p.g=false; else p.g=true; aiShow(p,"題庫"); };
+$("aiGen").onclick=async()=>{
+  const b=$("aiGen"); b.disabled=true; b.textContent="AI 生成中…";
+  try{
+    const wantG=Math.random()<0.6;
+    const d=await gemini(`生成一個台灣國中生角色，繁體中文。欄位：name（兩個字的小名，例如小X或阿X）、likes（兩個興趣，各2到4字）、scene（此刻的校園情境，25到40字，具體寫出他的眼睛在看什麼、手在做什麼、現在是什麼時間；這個情境要${wantG?"適合別人走過去聊天":"不適合別人現在打擾"}）、canTalk（${wantG?"true":"false"}）、clues（三條對應 scene 的觀察線索，依序是眼睛、手、時間，各 4 到 8 字，例如「眼睛盯著手機」「手在寫字」「上課中」）、freeScene（若 canTalk 為 false，寫他忙完之後變成有空的情境，25字內；若為 true 則複製 scene）、freeClues（對應 freeScene 的三條線索，格式同 clues）。`,
+      {type:"OBJECT",properties:{name:{type:"STRING"},likes:{type:"ARRAY",items:{type:"STRING"}},scene:{type:"STRING"},canTalk:{type:"BOOLEAN"},clues:{type:"ARRAY",items:{type:"STRING"}},freeScene:{type:"STRING"},freeClues:{type:"ARRAY",items:{type:"STRING"}}},required:["name","likes","scene","canTalk","clues","freeScene","freeClues"]});
+    const likes=(Array.isArray(d.likes)?d.likes:[String(d.likes)]).slice(0,2);
+    const clues=(Array.isArray(d.clues)?d.clues:[]).slice(0,3), fclues=(Array.isArray(d.freeClues)&&d.freeClues.length?d.freeClues:clues).slice(0,3);
+    aiShow({n:d.name,likes,busy:d.canTalk?"":d.scene,free:d.canTalk?d.scene:d.freeScene,g:!!d.canTalk,bc:clues,fc:d.canTalk?clues:fclues},"AI 生成");
+  }catch(e){ $("aiDraw").click(); $("aiName").innerHTML+=`<span class="muted" style="margin-left:10px">（${e.message==="no-key"?"尚未設定金鑰":"AI 連線失敗"}，改用題庫）</span>`; }
+  b.disabled=false; b.textContent="AI 生成同學";
+};
+function aiLight(g){
+  if(S.aiPhase!=="light") return;
+  $("aiG").disabled=$("aiR").disabled=true;
+  const ok=g===S.ai.g, r=$("aiLightRes");
+  r.className="result show "+(ok?"ok":"bad");
+  if(S.ai.g){
+    r.innerHTML=`<span class="lamp g">綠</span>　<b>${ok?"對，他有空":"再看一次：他的眼睛和手都沒在忙，是綠燈"}</b>。去開球吧。`;
+    aiOpenChat();
+  }else{
+    r.innerHTML=`<span class="lamp r">紅</span>　<b>${ok?"對，他在忙":"他正在忙，這是紅燈"}</b>。先等一下……`;
+    setTimeout(()=>{ $("aiScene").textContent=S.ai.free; renderClue(true); r.innerHTML+=`<br>過了一下子，<span class="mark">他有空了</span>，現在去開球。`; aiOpenChat(); },2500);
+  }
+}
+function aiOpenChat(){
+  S.aiPhase="open"; $("aiStep2").style.display="block";
+  pushBub("sys",`${S.ai.n}：${S.ai.free}`);
+  $("aiInput").focus();
+}
+$("aiG").onclick=()=>aiLight(true); $("aiR").onclick=()=>aiLight(false);
+function pushBub(who,text){ const d=document.createElement("div"); d.className="bub "+who; d.textContent=text; $("chat").appendChild(d); d.scrollIntoView({block:"nearest"}); }
+
+function localJudge(text){
+  const p=S.ai;
+  const name = text.includes(p.n) || text.includes(p.n.slice(-1)+"，") || text.includes(p.n.slice(-1)+",");
+  const greet = GREETS.some(g=>text.includes(g));
+  const q = QMARK.test(text);
+  const qCount=(text.match(/[？?]/g)||[]).length;
+  let tip = !name?"叫他的名字，他才知道你在跟他說話。":!greet?"先打個招呼再問，比較不突然。":!q?"問一個問題，球才會過去。":qCount>=3?"一次問一個問題就好。":"很好，這球有過去。";
+  const stars=(name?1:0)+(greet?1:0)+(q?1:0);
+  return {name,greet,question:q,stars,tip};
+}
+function localReply(text){
+  const p=S.ai, l=p.likes[0];
+  const bank=[`嗨。嗯……${l}啊，我最近超迷的，你也喜歡嗎？`,`喔，還好啦。你呢？`,`對啊，我週末都在${l}，你假日都做什麼？`,`哈哈，你怎麼知道我喜歡${l}？`];
+  if(!QMARK.test(text)) return "嗯？你是想問我什麼嗎？";
+  return rnd(bank);
+}
+async function aiSend(){
+  const text=$("aiInput").value.trim(); if(!text||S.aiPhase==="wait") return;
+  $("aiInput").value=""; pushBub("me",text); S.chat.push({who:"me",t:text});
+  S.aiPhase="wait"; $("aiSend").disabled=true;
+  const first = S.turns===0; S.turns++;
+  let reply, judge;
+  try{
+    const hist=S.chat.map(c=>(c.who==="me"?"學生":S.ai.n)+"："+c.t).join("\n");
+    const d=await gemini(`你在幫台灣國中資源班的社會技巧課扮演一個同學，並同時當評審。
+角色：${S.ai.n}，國中生，喜歡${S.ai.likes.join("和")}。此刻情境：${S.ai.free}
+對話紀錄：
+${hist}
+
+任務一 reply：用${S.ai.n}的身分回一句話，繁體中文口語、像國中生、1到2句、不超過35字。學生若問問題就自然回答並可以反問一句；學生若沒問問題就用疑惑但友善的方式回應。不要說教。
+任務二 判斷學生${first?"這句開場白":"最新這一句"}：hasName（有沒有叫角色的名字或小名）、hasGreeting（有沒有打招呼，例如嗨、哈囉、早安、你好）、hasQuestion（有沒有問恰好一個問題；沒問或一次問三個以上都算 false）、tip（給學生的一句建議，繁體中文，20字內，語氣鼓勵；三項都做到就稱讚）。${first?"":"這句不是開場白，hasName 和 hasGreeting 一律回 true，只看有沒有接住話並問一個問題。"}`,
+      {type:"OBJECT",properties:{reply:{type:"STRING"},hasName:{type:"BOOLEAN"},hasGreeting:{type:"BOOLEAN"},hasQuestion:{type:"BOOLEAN"},tip:{type:"STRING"}},required:["reply","hasName","hasGreeting","hasQuestion","tip"]});
+    reply=d.reply; judge={name:d.hasName,greet:d.hasGreeting,question:d.hasQuestion,tip:d.tip}; judge.stars=(judge.name?1:0)+(judge.greet?1:0)+(judge.question?1:0);
+  }catch(e){
+    judge=localJudge(text); if(!first){ judge.name=judge.greet=true; judge.stars=2+(judge.question?1:0); }
+    reply=localReply(text);
+  }
+  pushBub("ai",reply); S.chat.push({who:"ai",t:reply});
+  if(first){
+    $("jName").className="jitem "+(judge.name?"ok":"no"); $("jGreet").className="jitem "+(judge.greet?"ok":"no"); $("jQ").className="jitem "+(judge.question?"ok":"no");
+    $("jStars").textContent="★".repeat(judge.stars)+"☆".repeat(3-judge.stars); $("jTip").textContent=judge.tip; $("judge").className="judge show";
+    $("aiRetry").style.display="inline-block";
+  }else{
+    pushBub("sys",(judge.question?"有接住還有反問，球繼續飛。":"沒有問問題，球快掉了。")+" "+judge.tip);
+  }
+  $("aiMore").style.display= S.turns<3 ? "inline-block":"none";
+  $("aiNext").style.display="inline-block";
+  S.aiPhase="open"; $("aiSend").disabled=false; $("aiInput").focus();
+}
+$("aiSend").onclick=aiSend;
+$("aiInput").addEventListener("keydown",e=>{ if(e.key==="Enter") aiSend(); });
+$("aiMore").onclick=()=>{ $("aiMore").style.display="none"; pushBub("sys","接球＋1：回答他，再多一句或反問。"); $("aiInput").focus(); };
+$("aiRetry").onclick=()=>{ S.chat=[]; S.turns=0; $("chat").innerHTML=""; $("judge").className="judge"; ["aiMore","aiRetry","aiNext"].forEach(id=>$(id).style.display="none"); pushBub("sys",`${S.ai.n}：${S.ai.free}`); $("aiInput").focus(); };
+$("aiNext").onclick=()=>$("aiDraw").click();
+
+/* 語音輸入 */
+(function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const mic=$("aiMic");
+  if(!SR){ mic.title="這個瀏覽器不支援語音，請用 Chrome"; mic.onclick=()=>alert("這個瀏覽器不支援語音輸入，請改用 Chrome，或直接打字。"); return; }
+  let rec=null;
+  mic.onclick=()=>{
+    if(rec){ rec.stop(); return; }
+    rec=new SR(); rec.lang="zh-TW"; rec.interimResults=true; rec.maxAlternatives=1;
+    mic.classList.add("down"); mic.textContent="●";
+    rec.onresult=e=>{ let t=""; for(const r of e.results) t+=r[0].transcript; $("aiInput").value=t; };
+    rec.onerror=e=>{ pushBub("sys","語音沒收到（"+e.error+"），請再按一次或打字。"); };
+    rec.onend=()=>{ rec=null; mic.classList.remove("down"); mic.textContent="🎤"; };
+    rec.start();
+  };
+})();
+</script>
+</body>
+</html>

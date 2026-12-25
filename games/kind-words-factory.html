@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>好話工廠｜說話濾鏡 2、3</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--A:#3FA9FF;--B:#FF8A3C;--G:#2FD67B;--Y:#FFD335;--R:#FF3B4E;--ink:#15130F;--pan:#221F19;--line:rgba(255,255,255,.14);--dim:#A59E8E}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+input{-webkit-user-select:text;user-select:text;touch-action:auto}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;touch-action:none}
+#stage{position:absolute;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(255,211,53,.035) 0 30px,transparent 30px 60px),radial-gradient(900px 520px at 50% 35%,#2C2820,transparent 75%),var(--ink)}
+.screen{position:absolute;inset:0;display:none}.screen.on{display:block}
+.anton{font-family:Anton,"Noto Sans TC",sans-serif;font-style:italic}
+.logo{position:absolute;left:0;right:0;top:56px;text-align:center;font-size:150px;line-height:1;text-shadow:6px 6px 0 #000}
+.logo i{font-style:normal;color:var(--Y)}
+.logo2{position:absolute;left:0;right:0;top:228px;text-align:center;font-size:30px;font-weight:900;letter-spacing:.3em;color:var(--Y)}
+.how{position:absolute;left:150px;right:150px;top:298px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.how div{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+.how b{display:block;font-size:30px;margin-bottom:6px}.how span{font-size:22px;line-height:1.45;color:#E4DDCC}.how em{font-style:normal;font-weight:900}
+.setup{position:absolute;left:150px;right:150px;top:505px;display:grid;grid-template-columns:1fr 1.25fr 1.2fr;gap:18px}
+.panel{background:rgba(34,31,25,.94);border:1px solid var(--line);border-radius:14px;padding:14px 20px}
+.panel h4{font-size:18px;color:var(--dim);margin-bottom:8px;font-weight:700}
+.panel input[type=text],.panel input[type=password]{width:100%;font:700 24px "Noto Sans TC";background:#110F0B;border:1px solid var(--line);border-radius:8px;color:#fff;padding:7px 12px;margin-bottom:8px}
+.seg{display:flex;gap:8px;margin-bottom:8px}.seg button{flex:1;font-size:21px;font-weight:700;padding:9px 0;border-radius:8px;background:#110F0B;border:1px solid var(--line)}
+.seg button.on{background:var(--Y);color:#111;border-color:var(--Y)}
+.chk{display:flex;align-items:center;gap:10px;font-size:20px}.chk input{width:24px;height:24px}
+.btn{font-size:22px;font-weight:900;padding:10px 22px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid var(--line)}
+.btn.sm{font-size:18px;padding:7px 14px}
+.btn.go{position:absolute;left:50%;transform:translateX(-50%) skewX(-8deg);top:770px;font-size:44px;padding:14px 90px;background:var(--Y);color:#111;border:none;border-radius:6px;box-shadow:0 10px 0 #8A6D00}
+#aiMsg{font-size:17px;color:var(--dim);margin-top:6px;min-height:24px}
+/* 對戰 */
+.top{position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.sc{display:flex;align-items:center;gap:16px;font-size:36px;font-weight:900}.sc.A{color:var(--A)}.sc.B{color:var(--B)}
+.sc b{font-family:Anton;font-style:italic;font-size:62px;color:#fff;min-width:70px;text-align:center}
+.rd{text-align:center}.rd b{font-size:30px}.rd span{display:block;font-size:17px;color:var(--dim);font-weight:700}
+.teach{position:absolute;left:600px;right:600px;top:842px;display:flex;justify-content:space-between;opacity:.75;z-index:5}
+.mid{position:absolute;left:575px;width:450px;top:96px;bottom:70px;display:flex;flex-direction:column;align-items:center}
+.sit{font-size:23px;font-weight:700;color:var(--dim);text-align:center;line-height:1.4;min-height:64px}
+.raw{margin-top:10px;width:100%;background:#2B0D10;border:4px solid var(--R);border-radius:18px;padding:16px 20px 18px;text-align:center;position:relative}
+.raw .tag{position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:var(--R);font-size:19px;font-weight:900;padding:3px 16px;border-radius:999px;white-space:nowrap}
+.raw .t{font-size:40px;font-weight:900;line-height:1.3}
+.arrow{font-size:46px;color:var(--Y);margin:8px 0 0;line-height:1}
+.mach{width:100%;background:var(--pan);border:3px solid var(--Y);border-radius:18px;padding:12px 18px;text-align:center}
+.mach b{font-size:26px;color:var(--Y)}.mach span{display:block;font-size:20px;color:#E4DDCC;margin-top:4px;line-height:1.4}
+.clock{margin-top:16px;width:100%;height:20px;background:#110F0B;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.clock i{display:block;height:100%;background:var(--Y);width:100%}
+.clock.low i{background:var(--R)}
+.rev{margin-top:12px;width:100%;text-align:center}
+.rev .ctl .btn{font-size:28px;padding:12px 46px;background:var(--Y);color:#111;border:none;margin-top:10px}
+.rev p{font-size:22px;color:var(--dim);line-height:1.4}
+.side{position:absolute;top:96px;width:545px;bottom:20px;display:flex;flex-direction:column;gap:10px}
+.side.A{left:16px}.side.B{right:16px}
+.who{height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900;background:rgba(255,255,255,.07)}
+.side.A .who b{color:var(--A)}.side.B .who b{color:var(--B)}
+.belt{display:grid;gap:8px;padding:10px;border-radius:16px;background:repeating-linear-gradient(90deg,#2A261E 0 14px,#221F19 14px 28px);border:2px solid #3A3529}
+.slot{height:82px;border-radius:12px;border:3px dashed rgba(255,255,255,.28);display:flex;align-items:center;padding:0 14px;gap:12px;background:rgba(0,0,0,.25)}
+.slot .n{flex:none;width:40px;height:40px;border-radius:50%;background:#3A3529;display:grid;place-items:center;font-size:22px;font-weight:900}
+.slot .l{flex:none;width:92px;font-size:18px;font-weight:900;color:var(--dim);line-height:1.2}
+.slot .p{flex:1;font-size:27px;font-weight:900;text-align:center}
+.slot.next{border-color:var(--Y);border-style:solid;box-shadow:0 0 0 3px rgba(255,211,53,.2)}
+.slot.next .n{background:var(--Y);color:#111}
+.slot.full{border-style:solid;border-color:var(--G);background:rgba(47,214,123,.12)}
+.slot.full .n{background:var(--G);color:#062313}
+.slot.full .p{animation:drop .3s}@keyframes drop{from{transform:translateY(-30px) scale(1.15);opacity:0}}
+.tiles{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
+.tile{border-radius:14px;background:#F4F1E8;color:#16150F;font-size:27px;font-weight:900;line-height:1.3;padding:6px 12px;box-shadow:0 7px 0 #8E887A;display:grid;place-items:center;text-align:center;transition:opacity .2s}
+.tile:active{transform:translateY(4px);box-shadow:0 3px 0 #8E887A}
+.tile.used{opacity:0;pointer-events:none}
+.tile.bad{background:var(--R);color:#fff;box-shadow:0 7px 0 #7A0F1A;animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.tile.mean{outline:4px solid var(--R)}
+.jam{position:absolute;left:0;right:0;top:352px;bottom:0;display:none;place-items:center;background:rgba(40,8,10,.82);border-radius:16px;z-index:6;text-align:center}
+.jam.on{display:grid}.jam b{font-size:60px;color:var(--R);display:block}.jam span{font-size:26px;font-weight:900}
+.done{position:absolute;left:0;right:0;top:352px;bottom:0;display:none;place-items:center;background:rgba(10,30,18,.88);border-radius:16px;z-index:6;text-align:center}
+.done.on{display:grid;animation:pop .4s}@keyframes pop{from{transform:scale(1.25);opacity:0}}
+.done b{font-size:64px;display:block;color:var(--G)}.done span{font-size:28px;font-weight:900}
+.say{margin-top:12px;font-size:26px;padding:12px 28px;background:#fff;color:#111;border:none;border-radius:12px;font-weight:900}
+.say.used{background:var(--G);color:#062313}
+.float{position:absolute;font-size:56px;font-weight:900;pointer-events:none;animation:fl 1.3s forwards;text-shadow:0 4px 0 #000;z-index:20}
+@keyframes fl{to{transform:translateY(-110px);opacity:0}}
+#cd{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.72);z-index:30;font-size:330px}
+#cd.on{display:grid}#cd span{animation:pop .7s}
+.endT{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:120px;text-shadow:6px 6px 0 #000}
+.endS{position:absolute;left:0;right:0;top:196px;text-align:center;font-size:30px;font-weight:700;color:var(--dim)}
+.stats{position:absolute;left:150px;width:430px;top:270px;display:grid;gap:12px;align-content:start}
+.stats div{background:var(--pan);border-radius:12px;padding:14px 20px;display:flex;justify-content:space-between;font-size:26px;font-weight:700}
+.miss{position:absolute;left:610px;right:150px;top:270px;height:470px;background:var(--pan);border-radius:14px;padding:18px 24px;overflow:auto;touch-action:pan-y}
+.miss h4{font-size:24px;color:var(--Y);margin-bottom:10px}
+.miss p{font-size:23px;line-height:1.45;padding:9px 0;border-bottom:1px solid var(--line)}
+.miss p b{color:var(--G)}.miss p s{color:var(--R)}
+.endB{position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center;gap:20px}
+.endB .btn{font-size:32px;padding:16px 48px}.endB .btn.y{background:var(--Y);color:#111;border:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="screen on" id="title">
+    <div class="logo anton">好話<i>工廠</i></div>
+    <div class="logo2">說話濾鏡 2、3｜換句話說、被問意見</div>
+    <div class="how">
+      <div><b>1　看直話</b><span>中間出現一句<em style="color:var(--R)">刺人的直話</em>。兩隊下面各有 6 塊零件，一半是好話、一半是刺人的話。</span></div>
+      <div><b>2　照順序拼</b><span>照輸送帶 ① ② ③ 的順序，點零件拼出一句好話。<em style="color:var(--R)">點錯零件，機器卡住 3 秒。</em></span></div>
+      <div><b>3　拼完唸出來</b><span>先拼完 +3、後拼完 +2。揭曉後<em style="color:var(--Y)">用好聽的語氣唸出來</em>，老師按「唸得好」再 +1。</span></div>
+    </div>
+    <div class="setup">
+      <div class="panel"><h4>隊伍</h4>
+        <input type="text" id="nmA" value="藍隊" style="color:var(--A)">
+        <input type="text" id="nmB" value="橘隊" style="color:var(--B)">
+      </div>
+      <div class="panel"><h4>題目</h4>
+        <div class="seg" id="segM"><button data-v="r">換句話說</button><button data-v="q">被問意見</button><button data-v="x" class="on">混合</button></div>
+        <div class="seg" id="segN"><button data-v="6">6 句</button><button data-v="8" class="on">8 句</button><button data-v="10">10 句</button></div>
+        <label class="chk"><input type="checkbox" id="optS" checked>音效</label>
+      </div>
+      <div class="panel"><h4>AI 出新題（可不填，沒填用內建 24 題）</h4>
+        <input type="password" id="key" placeholder="Gemini 金鑰 AIza…">
+        <button class="btn sm" id="aiBtn">AI 出 8 句新的</button>
+        <div id="aiMsg"></div>
+      </div>
+    </div>
+    <button class="btn go anton" id="startBtn">開工</button>
+  </section>
+
+  <section class="screen" id="game">
+    <div class="top">
+      <div class="sc A"><span id="tA"></span><b id="pA">0</b></div>
+      <div class="rd"><b id="rNo"></b><span>把直話拼成好話</span></div>
+      <div class="sc B"><b id="pB">0</b><span id="tB"></span></div>
+    </div>
+    <div class="side A" id="sA"></div>
+    <div class="mid">
+      <div class="sit" id="sit"></div>
+      <div class="raw"><span class="tag">心裡的直話</span><div class="t" id="raw"></div></div>
+      <div class="arrow">▼</div>
+      <div class="mach" id="mach"></div>
+      <div class="clock" id="clock"><i id="bar"></i></div>
+      <div class="rev" id="rev"></div>
+    </div>
+    <div class="side B" id="sB"></div>
+    <div class="teach"><button class="btn sm" id="moreBtn">加時 10 秒</button><button class="btn sm" id="quitBtn">結束這場</button></div>
+  </section>
+
+  <section class="screen" id="end"></section>
+  <div id="cd"><span class="anton"></span></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900),st=$("stage");if(!s)return;st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1600*s)/2+"px";st.style.top=(innerHeight-900*s)/2+"px"}
+addEventListener("resize",fit);fit();setInterval(fit,1000);
+const show=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+let AC=null;
+function snd(k){if(!$("optS").checked)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+ const P={pick:[[880,.05],[1320,.07]],bad:[[160,.25]],ok:[[660,.09],[880,.09],[1320,.18]],go:[[440,.1],[660,.1],[990,.22]],cd:[[330,.15]],tick:[[1000,.03]],win:[[523,.12],[659,.12],[784,.12],[1046,.4]],say:[[784,.08],[1046,.14]]}[k]||[];let at=t;
+ P.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=k==="bad"?"sawtooth":"square";o.frequency.value=f;g.gain.setValueAtTime(.08,at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g).connect(AC.destination);o.start(at);o.stop(at+d);at+=d})}catch(e){}}
+
+/* 題庫：[模式, 情境, 直話, [三塊好零件], [三塊刺人零件]]  r=換句話說  q=被問意見 */
+const SLOTS={r:["先說好的","我覺得","換建議"],q:["先回應","真心亮點","最後一句"]};
+const HOW={r:"先說好的 ▶ 我覺得 ▶ 換建議",q:"先回應 ▶ 真心亮點 ▶ 最後一句"};
+const BANK=[
+ ["r","組員的報告很亂，明天要上台","你做得好爛",["你資料找好多","我覺得有點亂","分三段會更清楚"],["你根本不會做","每次都靠我","隨便啦"]],
+ ["r","你在讀書，同學在旁邊大聲唱歌","吵死了，閉嘴",["你心情很好喔","我覺得有點吵","可以小聲一點嗎"],["你唱好難聽","你很自私","吵死了"]],
+ ["r","朋友遲到二十分鐘","你又遲到",["謝謝你還是有來","我等到有點擔心","下次先傳訊息好嗎"],["你每次都這樣","誰要等你","你很不守時"]],
+ ["r","同學還你的書，封面折到了","你把我的書弄壞了",["謝謝你有還我","我覺得折到有點可惜","下次小心一點好嗎"],["你很粗魯","賠我一本","以後不借你"]],
+ ["r","打球時同學一直不傳球給你","你很自私",["你運球很厲害","我覺得我也想碰到球","下一球傳我好嗎"],["你很愛現","不要跟你一隊","你很自私"]],
+ ["r","同組同學一直滑手機","你很廢欸",["你很會找圖","我覺得時間快不夠","這段交給你好嗎"],["都是我在做","你很廢","你根本沒幫忙"]],
+ ["r","媽媽買的衣服你覺得很土","好土，我不要穿",["謝謝媽媽","我覺得我比較喜歡素的","下次一起去挑好嗎"],["好土喔","你眼光很差","我才不要穿"]],
+ ["r","同學做的海報，字太小","你的字好醜",["你的顏色好漂亮","我覺得字小了一點","放大會看得更清楚"],["你的字好醜","重寫啦","誰看得懂"]],
+ ["r","朋友一直打斷你講話","你很沒禮貌",["你的想法好多","我覺得我還沒講完","讓我先說完好嗎"],["閉嘴啦","你每次都插話","你很沒禮貌"]],
+ ["r","朋友選的餐廳你不想去","這家超難吃",["謝謝你約我吃飯","我覺得這家吃過了","換一家試試看好嗎"],["你品味好差","每次都你決定","這家超難吃"]],
+ ["r","同學一直拿你的筆不還","你很愛拿別人東西",["你也需要筆喔","我覺得我等一下要用","用完可以還我嗎"],["小偷","自己去買啦","你很愛拿別人東西"]],
+ ["r","同學跟你借錢一直沒還","你很賴皮",["我很想幫你","我覺得我錢有點不夠","上次的可以先還嗎"],["你很賴皮","借錢不還很爛","以後不借你"]],
+ ["r","弟弟一直進你房間亂翻","你很煩，滾出去",["你想跟我玩喔","我覺得東西被弄亂了","進來前先敲門好嗎"],["滾出去","你很煩","再翻我就告狀"]],
+ ["r","同學講話時口水一直噴到你","你好噁心",["你講得好認真","我覺得有點太近了","我們往後站一點好嗎"],["你好噁心","你口水很多欸","離我遠一點啦"]],
+ ["q","朋友送你鑰匙圈，問「喜歡嗎？」你不喜歡","好醜，我不喜歡",["謝謝你記得我","顏色很亮很好找","我會掛在書包上"],["好醜喔","可以換別的嗎","我不喜歡這種"]],
+ ["q","同學問「我畫得好看嗎？」","好像小學生畫的",["謝謝你給我看","眼睛畫得很有神","下次也畫一張給我"],["好像小學生畫的","普通啦","我妹畫比較好"]],
+ ["q","阿姨問「菜好吃嗎？」其實很鹹","太鹹了",["謝謝阿姨","這個湯很香","我要再添一碗飯"],["太鹹了","阿姨退步了","我吃不下"]],
+ ["q","朋友剪了新髮型，問你怎麼樣","剪太短，好醜",["你剪頭髮喔","看起來很清爽","夏天一定很涼"],["好像狗啃的","你被剪壞了","剪太短了"]],
+ ["q","同學問「我明天的報告可以嗎？」","整個都很爛",["謝謝你先給我看","這張圖很清楚","字放大會更好"],["整個都很爛","看不懂","你自己重做"]],
+ ["q","朋友問「我這張自拍帥嗎？」","普通，你本人比較醜",["你拍好多張喔","這張光線很好","看起來很有精神"],["普通","修圖修太多","你本人比較醜"]],
+ ["q","朋友問「我唱歌好聽嗎？」你覺得普通","難聽死了",["謝謝你唱給我聽","高音那段很有感情","你真的很喜歡這首"],["難聽死了","不要再唱了","跟我一樣爛"]],
+ ["q","同學送你自己烤的餅乾，有點焦","有點焦，不好吃",["謝謝你做給我","形狀好可愛","下次可以教我做嗎"],["有點焦耶","你烤失敗了","好難吃"]],
+ ["q","朋友問「我的新鞋好看嗎？」你覺得普通","好俗",["你買新鞋喔","顏色很適合你","走起來舒服嗎"],["好俗","夜市一大堆","你被騙了"]],
+ ["q","同學問「我的作文好嗎？」老師還沒收","寫得好無聊",["謝謝你給我看","開頭很吸引人","結尾多一句會更完整"],["寫得很普通","好無聊","我寫得比較好"]],
+].map(([m,sit,raw,ok,bad])=>({m,sit,raw,ok,bad}));
+let AIQ=[];
+const key=()=>$("key").value.trim();$("key").value=LS.get("gm_key")||"";
+const segv=id=>document.querySelector(`#${id} .on`).dataset.v;
+document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}));
+async function aiMake(){if(!key()){$("aiMsg").textContent="沒有金鑰，直接用內建題庫就可以玩";return}
+ LS.set("gm_key",key());$("aiBtn").disabled=true;$("aiMsg").textContent="AI 出題中，約 10 秒……";const mode=segv("segM");
+ const prompt=`你是台灣國中社會技巧課的出題老師，學生是國中生。遊戲「好話工廠」：把一句刺人的直話，拼成三段的好話。
+兩種題型：
+r 換句話說：三段依序是「先說好的（優點或謝謝）」「我覺得……（說自己的感覺）」「換建議（……好嗎、可以……嗎）」。
+q 被問意見：別人問你覺得怎樣，三段依序是「先回應（謝謝、注意到對方的用心）」「真心亮點（真的不錯的地方，不說謊）」「最後一句（改得了才給小建議，改不了就接一句好話）」。
+請出 8 題${mode==="x"?"，r 和 q 各一半":mode==="r"?"，全部是 r":"，全部是 q"}，情境貼近國中校園、家裡、手機，不要出現人名，每題不同。
+每題：m 題型；sit 情境 20 字內；raw 心裡的直話 10 字內；ok 三段好話依序排好，每段 10 字內；bad 三句刺人的話 8 字內（嘲笑、貼標籤、翻舊帳），不可以接近好話。`;
+ const schema={type:"OBJECT",properties:{qs:{type:"ARRAY",items:{type:"OBJECT",properties:{m:{type:"STRING"},sit:{type:"STRING"},raw:{type:"STRING"},ok:{type:"ARRAY",items:{type:"STRING"}},bad:{type:"ARRAY",items:{type:"STRING"}}},required:["m","sit","raw","ok","bad"]}}},required:["qs"]};
+ try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${LS.get("gm_model")||"gemini-2.5-flash"}:generateContent`,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key()},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:1.1,responseMimeType:"application/json",responseSchema:schema}})});
+  clearTimeout(tm);if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),d=JSON.parse(j.candidates[0].content.parts[0].text);
+  const cut=(s,n)=>String(s||"").slice(0,n);
+  AIQ=(d.qs||[]).map(q=>({m:q.m==="q"?"q":"r",sit:cut(q.sit,28),raw:cut(q.raw,14),ok:(q.ok||[]).slice(0,3).map(s=>cut(s,13)),bad:(q.bad||[]).slice(0,3).map(s=>cut(s,11)),ai:1})).filter(q=>q.sit&&q.raw&&q.ok.length===3&&q.bad.length===3&&new Set([...q.ok,...q.bad]).size===6);
+  $("aiMsg").textContent=AIQ.length?`AI 出了 ${AIQ.length} 句，這場會先用這些`:"AI 回傳的格式不對，用內建題庫"}
+ catch(e){$("aiMsg").textContent="AI 沒有回應（"+e.message+"），用內建題庫"}
+ $("aiBtn").disabled=false}
+$("aiBtn").onclick=aiMake;
+
+/* ---------- 對戰 ---------- */
+const SEC=35,JAM=3000;let S=null,tickT=null;
+const tn=t=>$(t==="A"?"nmA":"nmB").value.trim()||(t==="A"?"藍隊":"橘隊");
+const pd=(el,f)=>el.addEventListener("pointerdown",e=>{e.preventDefault();f(e)});
+function start(){const n=+segv("segN"),mode=segv("segM");const pool=q=>mode==="x"||q.m===mode;
+ const q=[...shuffle(AIQ.filter(pool)),...shuffle(BANK.filter(pool))].slice(0,n);
+ S={n:q.length,ri:0,q,pt:{A:0,B:0},first:{A:0,B:0},jam:{A:0,B:0},said:{A:0,B:0},log:[]};
+ $("tA").textContent=tn("A");$("tB").textContent=tn("B");$("pA").textContent=0;$("pB").textContent=0;show("game");countdown(round)}
+function countdown(cb){const c=$("cd"),s=c.firstElementChild;let n=3;c.classList.add("on");const step=()=>{if(n===0){c.classList.remove("on");snd("go");return cb()}s.textContent=n;s.style.animation="none";void s.offsetWidth;s.style.animation="";snd("cd");n--;setTimeout(step,700)};step()}
+function round(){const q=S.q[S.ri],L=SLOTS[q.m];const parts=[...q.ok.map((t,i)=>({t,k:i})),...q.bad.map(t=>({t,k:-1}))];
+ S.cur={q,step:{A:0,B:0},done:{A:0,B:0},jamUntil:{A:0,B:0},t0:performance.now(),left:SEC,phase:"play",said:{A:0,B:0},jams:{A:0,B:0}};
+ $("rNo").textContent=`第 ${S.ri+1} 句｜共 ${S.n} 句`;$("sit").textContent=q.sit;$("raw").textContent=q.raw;
+ $("mach").innerHTML=`<b>${q.m==="r"?"換句話說機":"被問意見機"}</b><span>${HOW[q.m]}</span>`;$("rev").innerHTML="";$("clock").className="clock";
+ ["A","B"].forEach(t=>{const el=$("s"+t);el.innerHTML=`<div class="who"><b>${esc(tn(t))}</b>這句換 ${S.ri%2+1} 號拼</div>
+  <div class="belt">${L.map((l,i)=>`<div class="slot${i?"":" next"}" data-s="${i}"><span class="n">${i+1}</span><span class="l">${l}</span><span class="p"></span></div>`).join("")}</div>
+  <div class="tiles">${shuffle(parts).map(p=>`<button class="tile" data-k="${p.k}">${esc(p.t)}</button>`).join("")}</div>
+  <div class="jam"><div><b class="anton">卡住了</b><span>刺人的零件！等 <i class="js">3</i> 秒</span></div></div>
+  <div class="done"><div><b class="anton">完成</b><span class="ds"></span></div></div>`;
+  el.querySelectorAll(".tile").forEach(b=>pd(b,()=>tap(t,b)))});
+ clearInterval(tickT);bar();tickT=setInterval(()=>{const C=S.cur;C.left-=.1;bar();if(C.left<=0){clearInterval(tickT);reveal()}},100)}
+function bar(){const C=S.cur,f=Math.max(0,C.left/SEC);$("bar").style.width=f*100+"%";$("clock").classList.toggle("low",C.left<=8)}
+function tap(t,b){const C=S.cur;if(C.phase!=="play"||C.done[t]||performance.now()<C.jamUntil[t])return;const k=+b.dataset.k,el=$("s"+t);
+ if(k===C.step[t]){snd("pick");b.classList.add("used");const s=el.querySelector(`.slot[data-s="${k}"]`);s.querySelector(".p").textContent=b.textContent;s.classList.remove("next");s.classList.add("full");
+  C.step[t]++;if(C.step[t]<3)el.querySelector(`.slot[data-s="${C.step[t]}"]`).classList.add("next");else finish(t)}
+ else{snd("bad");C.jams[t]++;S.jam[t]++;b.classList.add("bad");if(k===-1)b.classList.add("mean");C.jamUntil[t]=performance.now()+JAM;
+  const j=el.querySelector(".jam");j.querySelector("span").innerHTML=k===-1?`刺人的零件！等 <i class="js">3</i> 秒`:`順序不對！等 <i class="js">3</i> 秒`;j.classList.add("on");
+  let n=3;const iv=setInterval(()=>{n--;const js=j.querySelector(".js");if(js)js.textContent=n;if(n<=0){clearInterval(iv);j.classList.remove("on");if(k!==-1)b.classList.remove("bad")}},1000)}}
+function finish(t){const C=S.cur,o=t==="A"?"B":"A";C.done[t]=C.done[o]?2:1;const g=C.done[t]===1?3:2;S.pt[t]+=g;if(C.done[t]===1)S.first[t]++;$("p"+t).textContent=S.pt[t];snd("ok");
+ const el=$("s"+t),d=el.querySelector(".done");d.querySelector(".ds").textContent=(C.done[t]===1?"第一名 ":"")+"+"+g+" 分";d.classList.add("on");
+ if(C.done.A&&C.done.B){clearInterval(tickT);setTimeout(reveal,600)}}
+function reveal(){const C=S.cur;if(C.phase!=="play")return;C.phase="rev";clearInterval(tickT);const q=C.q,full=q.ok.join("，")+"。";
+ S.log.push({q,done:{...C.done}});
+ ["A","B"].forEach(t=>{const el=$("s"+t),d=el.querySelector(".done");el.querySelector(".jam").classList.remove("on");
+  if(!C.done[t]){d.querySelector("b").textContent="時間到";d.querySelector("b").style.color="var(--Y)";d.querySelector(".ds").textContent="這句沒拼完"}
+  d.classList.add("on");const b=document.createElement("button");b.className="say";b.textContent="唸得好 +1";d.firstElementChild.appendChild(b);
+  pd(b,()=>{if(C.said[t])return;C.said[t]=1;S.said[t]++;S.pt[t]++;$("p"+t).textContent=S.pt[t];b.classList.add("used");b.textContent="唸得好 ✓";snd("say")})});
+ S.ri++;const last=S.ri>=S.n;
+ $("rev").innerHTML=`<p>兩隊輪流用好聽的語氣唸：</p><div style="font-size:30px;font-weight:900;line-height:1.4;color:var(--G);margin:6px 0">「${esc(full)}」</div><div class="ctl"><button class="btn" id="nx">${last?"看結果":"下一句"}</button></div>`;
+ pd($("nx"),()=>last?end():round())}
+pd($("moreBtn"),()=>{if(S&&S.cur&&S.cur.phase==="play"){S.cur.left+=10;bar()}});
+pd($("quitBtn"),()=>{if(!S)return;clearInterval(tickT);end()});
+function end(){clearInterval(tickT);const w=S.pt.A===S.pt.B?null:S.pt.A>S.pt.B?"A":"B";snd("win");show("end");
+ const row=(l,k)=>`<div><span>${l}</span><span><b style="color:var(--A)">${S[k].A}</b>　｜　<b style="color:var(--B)">${S[k].B}</b></span></div>`;
+ $("end").innerHTML=`<div class="endT anton" style="color:${w?`var(--${w})`:"#fff"}">${w?esc(tn(w))+" 獲勝":"平手"}</div>
+ <div class="endS">${esc(tn("A"))} ${S.pt.A} 分｜${esc(tn("B"))} ${S.pt.B} 分</div>
+ <div class="stats">${row("總分","pt")}${row("先拼完","first")}${row("唸得好","said")}${row("卡住次數","jam")}</div>
+ <div class="miss"><h4>今天拼出來的好話｜再唸一次</h4>${S.log.map(l=>`<p><s>${esc(l.q.raw)}</s>　▶　<b>${esc(l.q.ok.join("，"))}</b></p>`).join("")||"<p>還沒有完成的句子。</p>"}</div>
+ <div class="endB"><button class="btn y" id="again">再來一場</button><button class="btn" id="home">回標題</button></div>`;
+ $("again").onclick=start;$("home").onclick=()=>show("title")}
+$("startBtn").onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}start()};
+</script>
+</body>
+</html>

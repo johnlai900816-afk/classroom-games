@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外表找碴對戰</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root { --ink:#16150F; --yel:#FFD335; --cream:#FCFBF5; --paper:#fff; --grey:#55534B; --red:#C0392B; --green:#1E8449; --A:#3B82C4; --B:#E07B39; }
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; }
+body { font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif; background:var(--cream); color:var(--ink); font-size:20px; line-height:1.55; }
+button { font-family:inherit; cursor:pointer; }
+.wrap { max-width:1320px; margin:0 auto; padding:14px 18px 30px; }
+.nameplate { display:flex; align-items:center; gap:14px; border-bottom:5px solid var(--ink); padding-bottom:8px; margin-bottom:12px; }
+.logo-sq { width:52px; height:52px; flex:none; background:var(--yel); border:3px solid var(--ink); border-radius:10px; display:grid; place-items:center; font-size:28px; font-weight:900; box-shadow:5px 5px 0 var(--ink); }
+.np-series { font-size:13px; font-weight:700; letter-spacing:.25em; color:var(--grey); }
+.np-title { font-size:26px; font-weight:900; line-height:1.2; }
+.card { background:var(--paper); border:3px solid var(--ink); border-radius:14px; padding:16px 20px; box-shadow:6px 6px 0 var(--ink); }
+.card + .card { margin-top:14px; }
+.btn { border:3px solid var(--ink); background:var(--paper); border-radius:12px; padding:8px 20px; font-size:20px; font-weight:900; box-shadow:4px 4px 0 var(--ink); }
+.btn:active { transform:translate(3px,3px); box-shadow:1px 1px 0 var(--ink); }
+.btn.yel { background:var(--yel); } .btn.big { font-size:28px; padding:14px 34px; }
+.btn.sm { font-size:16px; padding:4px 12px; box-shadow:3px 3px 0 var(--ink); }
+.btn.g { background:#DDF3E4; } .btn.r { background:#F9DAD6; }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+.row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.muted { color:var(--grey); font-size:16px; }
+.h { font-size:22px; font-weight:900; margin-bottom:6px; }
+label.f { display:block; font-weight:700; margin-top:10px; font-size:17px; }
+input.f { border:3px solid var(--ink); border-radius:10px; font-family:inherit; font-size:18px; padding:6px 12px; background:var(--paper); }
+.seg { display:inline-flex; border:3px solid var(--ink); border-radius:10px; overflow:hidden; }
+.seg button { border:none; background:var(--paper); font-size:17px; font-weight:900; padding:5px 14px; border-right:3px solid var(--ink); }
+.seg button:last-child { border-right:none; } .seg button.on { background:var(--yel); }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+@media (max-width:900px){ .grid2 { grid-template-columns:1fr; } }
+.status { margin-top:8px; font-size:16px; color:var(--grey); } .status.ok { color:var(--green); font-weight:700; } .status.bad { color:var(--red); font-weight:700; }
+.bank { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin-top:12px; }
+.thumb { border:3px solid var(--ink); border-radius:10px; overflow:hidden; background:#eee; cursor:pointer; box-shadow:3px 3px 0 var(--ink); }
+.thumb img { display:block; width:100%; aspect-ratio:1/1; object-fit:cover; }
+.thumb .cap { font-size:14px; font-weight:700; padding:3px 8px; background:var(--paper); }
+.thumb.used { opacity:.45; }
+.thumb.pending { display:grid; place-items:center; aspect-ratio:1/1; font-size:15px; font-weight:900; text-align:center; padding:10px; }
+.chip { border:2px solid var(--ink); border-radius:999px; padding:2px 10px; font-size:15px; font-weight:700; background:var(--paper); cursor:pointer; user-select:none; }
+.chip.on { background:var(--yel); }
+.genlog { font-size:15px; color:var(--grey); margin-top:6px; min-height:22px; }
+.board { display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:stretch; margin-bottom:12px; }
+.team { border:4px solid var(--ink); border-radius:14px; padding:8px 16px; display:flex; align-items:center; justify-content:space-between; box-shadow:5px 5px 0 var(--ink); transition:.2s; background:var(--paper); }
+.team .tn { font-size:24px; font-weight:900; } .team .sc { font-size:52px; font-weight:900; line-height:1; }
+.team.A { border-color:var(--A); } .team.B { border-color:var(--B); }
+.team.turn.A { background:#DCEBFA; transform:scale(1.03); } .team.turn.B { background:#FBE6D7; transform:scale(1.03); }
+.team .arrow { font-size:15px; font-weight:900; }
+.mid { text-align:center; border:3px solid var(--ink); border-radius:14px; padding:6px 16px; background:var(--paper); min-width:210px; }
+.mid .rnd { font-weight:900; font-size:18px; } .mid .left { font-size:30px; font-weight:900; }
+.tbar { height:14px; border:2px solid var(--ink); border-radius:7px; overflow:hidden; margin-top:4px; }
+.tbar div { height:100%; background:#57C47A; transition:width .25s linear; } .tbar div.warn { background:#E8695B; }
+.stagegrid { display:grid; grid-template-columns:1fr 330px; gap:14px; }
+@media (max-width:1000px){ .stagegrid { grid-template-columns:1fr; } }
+.stage { position:relative; border:4px solid var(--ink); border-radius:14px; overflow:hidden; background:#222; box-shadow:6px 6px 0 var(--ink); min-height:300px; }
+.stage svg { display:block; width:100%; height:auto; max-height:76vh; cursor:crosshair; }
+.loading { position:absolute; inset:0; background:rgba(252,251,245,.94); display:none; align-items:center; justify-content:center; flex-direction:column; font-size:26px; font-weight:900; gap:10px; text-align:center; padding:20px; }
+.loading.on { display:flex; }
+.side h3 { margin:0 0 8px; font-size:20px; }
+.fitem { border:3px solid var(--ink); border-radius:10px; padding:6px 10px; margin-bottom:8px; font-size:17px; background:var(--paper); }
+.fitem.A { border-color:var(--A); background:#EEF5FC; } .fitem.B { border-color:var(--B); background:#FDF2EA; }
+.fitem.miss { border-style:dashed; border-color:var(--red); background:#FCEEEC; }
+.fitem b { font-size:18px; } .fitem .fix { color:var(--green); font-weight:700; }
+.toast { position:fixed; left:50%; top:22%; transform:translateX(-50%); background:var(--paper); border:4px solid var(--ink); border-radius:16px; box-shadow:8px 8px 0 var(--ink); padding:16px 28px; font-size:26px; font-weight:900; z-index:60; display:none; text-align:center; max-width:720px; }
+.toast.on { display:block; animation:pop .3s cubic-bezier(.2,1.6,.4,1); }
+@keyframes pop { from{ transform:translateX(-50%) scale(.6); opacity:0;} to{ transform:translateX(-50%) scale(1); opacity:1;} }
+.toast .sub { font-size:19px; font-weight:700; margin-top:6px; }
+.overlay { position:fixed; inset:0; background:rgba(22,21,15,.6); display:none; align-items:center; justify-content:center; z-index:50; }
+.overlay.on { display:flex; }
+.ovbox { background:var(--paper); border:4px solid var(--ink); border-radius:18px; box-shadow:10px 10px 0 var(--ink); padding:22px 30px; max-width:1100px; width:min(96vw,1100px); max-height:92vh; overflow:auto; }
+.ovbox h2 { font-size:38px; margin:0 0 8px; text-align:center; }
+.rv { display:grid; grid-template-columns:1fr 340px; gap:16px; }
+@media (max-width:900px){ .rv { grid-template-columns:1fr; } }
+.rv svg { width:100%; height:auto; border:3px solid var(--ink); border-radius:10px; }
+.ritem { display:flex; gap:8px; align-items:flex-start; border:2px solid var(--ink); border-radius:8px; padding:6px 8px; margin-bottom:6px; font-size:16px; }
+.ritem input { width:20px; height:20px; margin-top:3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nameplate">
+    <div class="logo-sq">社</div>
+    <div><div class="np-series">攻略本｜社會技巧｜心動攻略 2</div><div class="np-title">外表找碴對戰：哪裡不合適？</div></div>
+  </div>
+
+  <div id="setup">
+    <div class="card">
+      <div class="grid2">
+        <div>
+          <div class="h">① 連線</div>
+          <label class="f">Gemini API 金鑰（和其他遊戲共用）</label>
+          <input class="f" id="setKey" type="password" placeholder="AIza…" style="width:100%">
+          <div class="row" style="margin-top:6px">
+            <label class="muted">畫圖模型 <input class="f" id="setImg" value="gemini-2.5-flash-image" style="width:220px;font-size:15px"></label>
+            <label class="muted">定位模型 <input class="f" id="setModel" value="gemini-2.5-flash" style="width:170px;font-size:15px"></label>
+          </div>
+          <div class="row" style="margin-top:8px"><button class="btn sm" id="testKey">測試金鑰</button><label class="muted"><input type="checkbox" id="snd" checked> 音效</label></div>
+          <div class="status" id="keyStatus"></div>
+        </div>
+        <div>
+          <div class="h">② 隊伍與規則</div>
+          <div class="row"><input class="f" id="nameA" value="藍隊" style="width:110px"><input class="f" id="memA" placeholder="藍隊隊員" style="flex:1"></div>
+          <div class="row" style="margin-top:8px"><input class="f" id="nameB" value="橘隊" style="width:110px"><input class="f" id="memB" placeholder="橘隊隊員" style="flex:1"></div>
+          <div class="row" style="margin-top:10px">
+            <span class="muted">局數</span><span class="seg" id="segRounds"><button data-v="3">3</button><button data-v="4" class="on">4</button><button data-v="6">6</button></span>
+            <span class="muted">每局</span><span class="seg" id="segTime"><button data-v="60">60秒</button><button data-v="90" class="on">90秒</button><button data-v="120">120秒</button></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row"><div class="h" style="margin:0">③ 題庫：課前先讓 AI 畫好照片</div><span class="muted" id="bankCount"></span></div>
+      <div class="muted">一張大約 20 到 40 秒。畫好會存在這台電腦的瀏覽器，下次打開還在。點縮圖檢查答案位置，把 AI 標錯或看不出來的錯刪掉。</div>
+      <div class="row" style="margin-top:10px">
+        <span class="muted">一次畫</span><span class="seg" id="segGen"><button data-v="2">2 張</button><button data-v="4" class="on">4 張</button><button data-v="6">6 張</button></span>
+        <span class="muted">每張藏</span><span class="seg" id="segN"><button data-v="4">4 個錯</button><button data-v="5" class="on">5 個錯</button><button data-v="6">6 個錯</button></span>
+        <button class="btn yel" id="genBtn">開始畫圖</button>
+        <button class="btn sm" id="stopGen" style="display:none">停止</button>
+        <button class="btn sm" id="resetUsed">全部標回「沒用過」</button>
+      </div>
+      <div style="margin-top:10px"><span class="muted">這次一定要出現（可不選，最多 2 個）：</span><div class="row" id="mustBox" style="margin-top:6px;gap:6px"></div></div>
+      <div class="genlog" id="genLog"></div>
+      <div class="bank" id="bank"></div>
+    </div>
+
+    <div class="row" style="margin-top:18px;justify-content:center"><button class="btn yel big" id="startBtn">開始對戰</button></div>
+    <div class="muted" style="margin-top:10px;text-align:center">規則：兩隊輪流點照片。點中一個錯得 1 分，說出為什麼和怎麼改再加 1 分；點錯就換對方。時間到或全部找到，就公布沒找到的錯並講解。題庫不夠時會現場畫，比賽中也會先幫下一局畫好。</div>
+  </div>
+
+  <div id="game" style="display:none">
+    <div class="board">
+      <div class="team A" id="teamA"><div><div class="tn" id="tnA">藍隊</div><div class="arrow" id="arA"></div></div><div class="sc" id="scA">0</div></div>
+      <div class="mid"><div class="rnd" id="rndTxt">第 1 局</div><div class="left" id="leftTxt"></div><div class="muted" id="sceneTxt"></div><div class="tbar"><div id="tbar"></div></div></div>
+      <div class="team B" id="teamB"><div><div class="tn" id="tnB">橘隊</div><div class="arrow" id="arB"></div></div><div class="sc" id="scB">0</div></div>
+    </div>
+    <div class="stagegrid">
+      <div>
+        <div class="stage" id="stage"><svg id="svg" viewBox="0 0 1000 1000"></svg><div class="loading" id="loading"><div>🎨 AI 正在畫這一局的照片……</div><div class="muted" id="loadTxt"></div></div></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn sm" id="passBtn">換隊</button>
+          <button class="btn sm" id="teacherBtn" disabled>老師判定：剛剛那一點也算對 ＋1</button>
+          <button class="btn sm r" id="revealBtn">提前公布答案</button>
+          <span style="flex:1"></span>
+          <button class="btn sm" id="quitBtn">結束回設定</button>
+          <button class="btn yel" id="nextBtn" style="display:none">下一局</button>
+        </div>
+      </div>
+      <div class="card side"><h3>找到的錯</h3><div id="foundList"></div></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="over"><div class="ovbox" id="ovBox"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={ get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} } };
+const CFG={ rounds:4, time:90, n:5, gen:4 };
+document.querySelectorAll(".seg").forEach(seg=>seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ seg.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on");
+  const v=+b.dataset.v; ({segRounds:()=>CFG.rounds=v, segTime:()=>CFG.time=v, segN:()=>CFG.n=v, segGen:()=>CFG.gen=v})[seg.id](); }));
+$("setKey").value=LS.get("gm_key")||""; $("setModel").value=LS.get("gm_model")||"gemini-2.5-flash"; $("setImg").value=LS.get("gm_img")||"gemini-2.5-flash-image";
+const key=()=>$("setKey").value.trim();
+function saveKey(){ LS.set("gm_key",key()); LS.set("gm_model",$("setModel").value.trim()); LS.set("gm_img",$("setImg").value.trim()); }
+let actx=null;
+function beep(t){ if(!$("snd").checked) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const seq=t==="ok"?[[660,.08],[880,.14]]:t==="no"?[[200,.22]]:t==="win"?[[523,.1],[659,.1],[784,.1],[1047,.3]]:[[440,.05]];
+  let tt=actx.currentTime; seq.forEach(([f,d])=>{ const o=actx.createOscillator(),g=actx.createGain(); o.type=t==="no"?"sawtooth":"square"; o.frequency.value=f; g.gain.value=.07; o.connect(g); g.connect(actx.destination); o.start(tt); o.stop(tt+d); tt+=d; }); }catch(e){} }
+function toast(html,ms=1600){ const t=$("toast"); t.innerHTML=html; t.classList.add("on"); clearTimeout(toast._h); toast._h=setTimeout(()=>t.classList.remove("on"),ms); }
+
+/* ======================= 場景與錯誤 ======================= */
+const SCENES={
+  class:{nm:"早上的教室", en:"a Taiwanese junior high classroom in the morning, desks and blackboard"},
+  corridor:{nm:"體育課後的走廊", en:"a school corridor right after PE class, other students passing by"},
+  gate:{nm:"上學的校門口", en:"the front gate of a Taiwanese junior high school in the morning, students arriving"},
+  canteen:{nm:"福利社排隊", en:"queueing at a busy school snack shop counter"},
+  field:{nm:"大熱天的操場（35°C）", en:"a school sports field under harsh midday summer sun on a scorching 35°C day, other students in T-shirts"},
+  library:{nm:"圖書館", en:"a quiet school library with bookshelves"},
+  cram:{nm:"補習班教室", en:"a small cram school classroom in the evening with fluorescent lights"},
+  mrt:{nm:"捷運車廂", en:"inside a Taipei MRT train carriage"},
+  store:{nm:"便利商店", en:"inside a Taiwanese convenience store near the drinks fridge"},
+  fastfood:{nm:"速食店", en:"a fast food restaurant table with trays"},
+  nightmarket:{nm:"夜市", en:"a crowded Taiwanese night market with food stalls and lights"},
+  wedding:{nm:"親戚的婚禮喜宴", en:"a formal Taiwanese wedding banquet with round tables and red decorations, guests dressed up"},
+  newyear:{nm:"過年去親戚家", en:"a relative's living room during Lunar New Year with red couplets and snacks"},
+  cinema:{nm:"電影院門口", en:"a cinema lobby with movie posters"},
+  park:{nm:"公園跟朋友打球", en:"a public park basketball court on a weekend"},
+  bus:{nm:"校外教學遊覽車旁", en:"next to a tour bus on a school field trip day"},
+};
+const FL={
+ birdnest:{nm:"鳥窩頭，起床沒梳",why:"頭髮像鳥窩，看起來剛起床就出門",fix:"出門前用梳子沾點水梳順",en:"bed-head hair like a bird's nest, flattened on one side and tangled, sticking up on top"},
+ greasy:{nm:"頭髮油油的，好幾天沒洗",why:"油頭一看就知道很久沒洗",fix:"每天或隔天洗頭",en:"visibly greasy, oily, clumped hair that has not been washed for days"},
+ wetHair:{nm:"頭髮沒吹乾還在滴水",why:"衣服肩膀濕一片，容易感冒",fix:"洗完頭吹乾再出門",en:"hair still dripping wet with a wet patch on the shoulders"},
+ dandruff:{nm:"肩膀上一堆頭皮屑",why:"深色衣服上的白屑非常明顯",fix:"洗頭沖乾淨，出門前拍一拍肩膀",en:"lots of white dandruff flakes on the shoulders of a dark top"},
+ eyeCrust:{nm:"眼角有眼屎",why:"沒洗臉就出門，別人一看就知道",fix:"起床先洗臉",en:"visible sleep crust in the corners of the eyes, face not washed"},
+ toothpaste:{nm:"嘴角留著牙膏痕",why:"刷完牙沒擦乾淨",fix:"刷完牙照鏡子擦嘴",en:"a white streak of dried toothpaste at the corner of the mouth"},
+ rice:{nm:"嘴角沾著飯粒或醬汁",why:"吃完沒檢查，跟人說話很尷尬",fix:"吃完照鏡子，用衛生紙擦嘴",en:"grains of rice and sauce stuck around the mouth"},
+ dirtyGlasses:{nm:"眼鏡油油髒髒的",why:"鏡片霧霧的，看起來不乾淨，自己也看不清楚",fix:"用拭鏡布每天擦",en:"glasses with smudged, greasy, fingerprint-covered lenses"},
+ stain:{nm:"衣服上有一大塊汙漬",why:"髒衣服很明顯，看起來不整齊",fix:"換一件乾淨的衣服",en:"a large obvious brown sauce stain on the front of the top"},
+ chalk:{nm:"背後沾滿粉筆灰",why:"自己看不到，別人一直看到",fix:"出門前請家人或照鏡子看一下背後",en:"white chalk dust smeared all over the back and sleeve of a dark top"},
+ petHair:{nm:"衣服沾滿貓毛狗毛",why:"一大片毛很明顯，也可能讓別人過敏",fix:"用黏毛滾輪滾一滾",en:"dark clothes covered in white pet hair"},
+ collar:{nm:"衣領一邊翻起來",why:"看起來沒整理就出門",fix:"出門前照鏡子把衣領翻好",en:"one side of the shirt collar flipped up while the other is down"},
+ buttons:{nm:"釦子扣錯一格",why:"衣服歪一邊，看起來很匆忙",fix:"從第一顆重新扣",en:"shirt buttoned into the wrong holes so the front hangs crooked"},
+ untucked:{nm:"上衣一半紮一半沒紮",why:"看起來邋遢、不整齊",fix:"整件紮好，或整件放出來",en:"shirt half tucked in on one side and hanging out on the other"},
+ wrinkled:{nm:"衣服皺巴巴",why:"像剛從洗衣籃裡撈出來",fix:"洗好就掛起來或摺好",en:"extremely wrinkled, crumpled clothes"},
+ insideOut:{nm:"衣服穿反，車縫線和標籤在外面",why:"一看就知道穿反了",fix:"穿之前看一下標籤要在裡面",en:"T-shirt worn inside out with seams and the care label visible on the outside"},
+ highPants:{nm:"褲子拉太高，拉到胸口",why:"褲頭拉到胸口，看起來很奇怪，也不舒服",fix:"褲頭放在腰上，大約肚臍的位置",en:"shorts pulled up absurdly high with the waistband near the chest, belt far above the navel"},
+ saggy:{nm:"褲子太低，快要掉下來",why:"露出內褲，很不雅觀",fix:"繫好皮帶或換合身的褲子",en:"trousers sagging low with the waistband of underwear showing"},
+ shoelace:{nm:"鞋帶鬆掉拖在地上",why:"很容易跌倒，也不整齊",fix:"蹲下來綁好",en:"untied shoelaces trailing loosely on the floor"},
+ dirtyShoes:{nm:"鞋子又髒又破",why:"白鞋變灰黑色，還有破洞",fix:"定期刷鞋，破了就換",en:"filthy grey-black sneakers that were once white, with a hole at the toe"},
+ socks:{nm:"襪子左右不一樣",why:"不成雙看起來很隨便",fix:"出門前確認穿同一雙",en:"clearly mismatched socks, one bright red and one blue striped"},
+ sandalsSocks:{nm:"拖鞋配厚襪子",why:"在外面看起來很隨便",fix:"出門穿鞋子",en:"wearing plastic slippers with thick white socks"},
+ nails:{nm:"指甲太長，裡面黑黑的",why:"指甲髒會被覺得不衛生，也容易生病",fix:"每週剪指甲，吃東西前洗手",en:"hands held up showing long fingernails with black dirt underneath"},
+ mask:{nm:"口罩拉到下巴，又髒又皺",why:"口罩可以戴，但要戴好，髒了要換",fix:"要戴就蓋住鼻子和嘴巴，每天換新的",en:"a dirty crumpled disposable face mask pulled down under the chin"},
+ jacketHot:{nm:"大熱天穿厚外套，滿身大汗",why:"一直流汗、會有汗味",fix:"看天氣穿衣服，熱就脫掉",en:"wearing a thick zipped winter puffer jacket in the heat, face drenched in sweat",scene:["field","park","nightmarket","gate"]},
+ sweat:{nm:"運動完滿身汗，衣服濕一大片",why:"沒擦汗、沒換衣服，汗味會讓別人不舒服",fix:"帶毛巾和一件乾淨上衣，運動完換",en:"large dark sweat patches under the armpits and on the chest, sweaty face",scene:["corridor","class","park","field","mrt"]},
+ pajamas:{nm:"穿睡衣出門",why:"睡衣是在家穿的",fix:"出門前換上外出服或制服",en:"wearing cartoon-print pajamas in public",scene:["class","gate","store","mrt","cram"]},
+ slippersFormal:{nm:"正式場合穿藍白拖",why:"正式場合穿拖鞋不尊重主人",fix:"穿整齊的鞋子",en:"wearing cheap blue-and-white plastic flip-flops while everyone else wears proper shoes",scene:["wedding","newyear"]},
+ gymFormal:{nm:"正式場合穿舊運動服",why:"大家都穿得很整齊，只有他很隨便",fix:"穿乾淨、整齊一點的衣服",en:"wearing an old faded gym uniform with holes while other guests are dressed formally",scene:["wedding","newyear"]},
+ bagOpen:{nm:"書包拉鍊大開，東西快掉出來",why:"看起來很亂，東西也容易掉",fix:"背起來前拉好拉鍊",en:"backpack hanging off one shoulder with the zipper wide open and papers spilling out"},
+};
+const CONFLICT=[["stain","pajamas","jacketHot","sweat","gymFormal"],["buttons","pajamas","jacketHot","insideOut"],["untucked","pajamas","jacketHot","highPants","saggy"],["highPants","saggy"],["slippersFormal","shoelace","socks","dirtyShoes","sandalsSocks"],["shoelace","sandalsSocks"],["socks","sandalsSocks"],["dandruff","jacketHot","wetHair"],["birdnest","greasy","wetHair"],["mask","rice","toothpaste"],["chalk","petHair"]];
+const POSES=["standing and facing the camera, full body from head to shoes","walking toward the camera, full body visible","standing in a relaxed three-quarter view, full body visible","standing while holding a phone, full body visible","standing with a backpack on, full body visible, slightly turned"];
+const LOOKS=["a boy","a girl","a boy with glasses","a girl with glasses","a boy with short hair","a girl with long hair","a slightly chubby boy","a tall thin boy","a girl with a ponytail","a boy with a buzz cut"];
+const TIMES=["morning light","bright noon","late afternoon golden light","evening indoor lighting","overcast daylight"];
+
+/* 出現次數紀錄：少出現的優先抽 */
+let HMEM=null;
+function hist(){ if(!HMEM){ try{ HMEM=JSON.parse(LS.get("sk_fd_hist")||'{"cnt":{},"recent":[]}'); }catch(e){ HMEM={cnt:{},recent:[]}; } } return JSON.parse(JSON.stringify(HMEM)); }
+function saveHist(h){ HMEM=h; LS.set("sk_fd_hist", JSON.stringify(h)); }
+function pickFlaws(scene,n,must=[]){
+  const h=hist(), ok=k=>!FL[k].scene||FL[k].scene.includes(scene);
+  const score=k=>(h.cnt[k]||0)+Math.random()*1.5;
+  const sp=Object.keys(FL).filter(k=>FL[k].scene&&FL[k].scene.includes(scene)).sort((a,b)=>score(a)-score(b)).slice(0,1);
+  const pool=Object.keys(FL).filter(k=>ok(k)&&!FL[k].scene).sort((a,b)=>score(a)-score(b));
+  const out=[];
+  for(const k of [...must.filter(ok),...sp,...pool]){ if(out.length>=n) break; if(out.includes(k)) continue; if(CONFLICT.some(g=>g.includes(k)&&g.some(x=>out.includes(x)))) continue; out.push(k); }
+  return out;
+}
+function pickScene(){ const h=hist(); const ks=Object.keys(SCENES).sort((a,b)=>((h.cnt["@"+a]||0)+Math.random()*1.5)-((h.cnt["@"+b]||0)+Math.random()*1.5)); return ks[0]; }
+
+/* ======================= 題庫（IndexedDB，失敗就存在記憶體） ======================= */
+let DB=null; const MEM=[];
+function openDB(){ return new Promise(res=>{ try{ const r=indexedDB.open("skFindDiff",1); r.onupgradeneeded=()=>r.result.createObjectStore("rounds",{keyPath:"id"}); r.onsuccess=()=>{ DB=r.result; res(DB); }; r.onerror=()=>res(null); }catch(e){ res(null); } }); }
+function dbAll(){ return new Promise(res=>{ if(!DB) return res([...MEM]); try{ const t=DB.transaction("rounds").objectStore("rounds").getAll(); t.onsuccess=()=>res(t.result.sort((a,b)=>a.created-b.created)); t.onerror=()=>res([...MEM]); }catch(e){ res([...MEM]); } }); }
+function dbPut(o){ return new Promise(res=>{ const i=MEM.findIndex(x=>x.id===o.id); if(i>=0) MEM[i]=o; else MEM.push(o); if(!DB) return res(); try{ const t=DB.transaction("rounds","readwrite"); t.objectStore("rounds").put(o); t.oncomplete=res; t.onerror=res; }catch(e){ res(); } }); }
+function dbDel(id){ return new Promise(res=>{ const i=MEM.findIndex(x=>x.id===id); if(i>=0) MEM.splice(i,1); if(!DB) return res(); try{ const t=DB.transaction("rounds","readwrite"); t.objectStore("rounds").delete(id); t.oncomplete=res; t.onerror=res; }catch(e){ res(); } }); }
+
+let pendingThumbs=[], stopFlag=false;
+async function renderBank(){
+  const all=await dbAll();
+  $("bankCount").textContent=`共 ${all.length} 張｜還沒用過 ${all.filter(r=>!r.used).length} 張`;
+  const el=$("bank"); el.innerHTML="";
+  all.forEach(r=>{ const d=document.createElement("div"); d.className="thumb"+(r.used?" used":"");
+    d.innerHTML=`<img src="data:${r.mime};base64,${r.data}"><div class="cap">${esc(r.summary||SCENES[r.scene]?.nm||"")}｜${r.items.length} 個錯${r.used?"｜用過":""}</div>`;
+    d.onclick=()=>review(r); el.appendChild(d); });
+  pendingThumbs.forEach(t=>{ const d=document.createElement("div"); d.className="thumb pending"; d.textContent=t; el.appendChild(d); });
+}
+$("genBtn").onclick=async()=>{
+  saveKey(); if(!key()){ toast("請先輸入金鑰"); return; }
+  stopFlag=false; $("genBtn").disabled=true; $("stopGen").style.display="inline-block";
+  let ok=0;
+  for(let i=0;i<CFG.gen && !stopFlag;i++){
+    const sc=pickScene();
+    pendingThumbs=[`畫第 ${i+1}/${CFG.gen} 張……`]; renderBank();
+    const r=await makeRound(sc,CFG.n,m=>{ $("genLog").textContent=`第 ${i+1}/${CFG.gen} 張（${SCENES[sc].nm}）：${m}`; },MUST);
+    if(r){ await dbPut(r); ok++; }
+  }
+  pendingThumbs=[]; $("genBtn").disabled=false; $("stopGen").style.display="none";
+  $("genLog").textContent=`完成 ${ok} 張。點縮圖檢查答案位置。`; renderBank();
+};
+$("stopGen").onclick=()=>{ stopFlag=true; $("genLog").textContent="畫完這一張就停。"; };
+$("resetUsed").onclick=async()=>{ for(const r of await dbAll()){ r.used=false; await dbPut(r); } renderBank(); };
+
+function bx(it){ return it.boxes&&it.boxes.length?it.boxes:(it.box?[it.box]:[]); }
+function boxesSVG(r){
+  const W=r.W, H=r.H, u=W/1000;
+  return `<svg viewBox="0 0 ${W} ${H}"><image href="data:${r.mime};base64,${r.data}" width="${W}" height="${H}"/>${r.items.map((it,i)=>bx(it).map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFD33522" stroke="#FFD335" stroke-width="${7*u}"/><rect x="${x}" y="${Math.max(0,y-44*u)}" width="${44*u}" height="${44*u}" fill="#FFD335"/><text x="${x+22*u}" y="${Math.max(0,y-44*u)+33*u}" font-size="${32*u}" font-weight="900" text-anchor="middle">${i+1}</text>`).join("")).join("")}<g id="dragRect"></g></svg>`;
+}
+function review(r){
+  $("ovBox").innerHTML=`<h2>檢查這張照片</h2><div class="rv"><div>${boxesSVG(r)}</div><div>
+    <div class="muted">黃框是答案位置。框錯或看不出來的，取消打勾。<b>框不夠</b>（例如只框到一隻鞋）：先點右邊的「補框」，再在照片上拖拉一個框。</div>
+    <div style="margin-top:8px">${r.items.map((it,i)=>`<label class="ritem"><input type="checkbox" data-i="${i}" checked><button class="btn sm addbox" data-i="${i}" type="button" style="margin-left:auto;order:2">補框</button><span><b>${i+1}. ${esc(it.nm)}</b>${it.ai?' <span class="muted">（AI 自創）</span>':""}<br><span class="muted">${esc(it.why)}</span></span></label>`).join("")}</div>
+    <div class="row" style="margin-top:10px"><button class="btn yel" id="rvSave">儲存</button><button class="btn r" id="rvDel">整張刪掉</button><button class="btn" id="rvClose">關閉</button></div></div></div>`;
+  $("over").classList.add("on");
+  let addFor=null, start=null; const rsvg=document.querySelector(".rv svg");
+  document.querySelectorAll(".addbox").forEach(b=>b.onclick=e=>{ e.preventDefault(); addFor=+b.dataset.i; document.querySelectorAll(".addbox").forEach(x=>x.classList.remove("yel")); b.classList.add("yel"); toast(`在照片上拖拉，幫第 ${addFor+1} 個錯補一個框`,1800); });
+  const rp=e=>{ const pt=rsvg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(rsvg.getScreenCTM().inverse()); };
+  rsvg.addEventListener("pointerdown",e=>{ if(addFor===null) return; start=rp(e); rsvg.setPointerCapture(e.pointerId); });
+  rsvg.addEventListener("pointermove",e=>{ if(!start) return; const q=rp(e); rsvg.querySelector("#dragRect").innerHTML=`<rect x="${Math.min(start.x,q.x)}" y="${Math.min(start.y,q.y)}" width="${Math.abs(q.x-start.x)}" height="${Math.abs(q.y-start.y)}" fill="#3B82C433" stroke="#3B82C4" stroke-width="${r.W/150}"/>`; });
+  rsvg.addEventListener("pointerup",e=>{ if(!start) return; const q=rp(e); const b=[Math.min(start.x,q.x),Math.min(start.y,q.y),Math.abs(q.x-start.x),Math.abs(q.y-start.y)]; start=null;
+    if(b[2]>r.W/60&&b[3]>r.H/60){ const it=r.items[addFor]; it.boxes=[...bx(it),b]; delete it.box; dbPut(r); review(r); toast("補好了"); } });
+  $("rvSave").onclick=async()=>{ const keep=[...document.querySelectorAll(".ritem input")].filter(c=>c.checked).map(c=>+c.dataset.i);
+    r.items=r.items.filter((_,i)=>keep.includes(i));
+    if(r.items.length<2){ if(!confirm("少於 2 個錯，要把這張刪掉嗎？")) return; await dbDel(r.id); } else await dbPut(r);
+    $("over").classList.remove("on"); renderBank(); };
+  $("rvDel").onclick=async()=>{ if(!confirm("確定刪掉這張？")) return; await dbDel(r.id); $("over").classList.remove("on"); renderBank(); };
+  $("rvClose").onclick=()=>$("over").classList.remove("on");
+}
+
+/* ======================= AI 寫描述 → 畫圖 → 定位 ======================= */
+async function gcall(model, parts, cfg){
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key())}`;
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts}],generationConfig:cfg})});
+  if(!r.ok){ let msg="HTTP "+r.status; try{ const j=await r.json(); msg+="："+(j.error?.message||"").slice(0,140); }catch(e){} throw new Error(msg); }
+  return r.json();
+}
+const txtModel=()=>$("setModel").value.trim()||"gemini-2.5-flash";
+async function writeSpec(scene,keys,log){
+  const h=hist(), look=rnd(LOOKS), pose=rnd(POSES), time=rnd(TIMES);
+  log("第一步：AI 寫角色描述");
+  const prompt=`你是寫實攝影的場景設計師，要幫台灣國中社會技巧課的「外表找碴」遊戲設計一張照片。學生是國中生，照片要寫實、生活化、不幼稚。
+場景：${SCENES[scene].nm}（${SCENES[scene].en}），光線：${time}。
+主角：約 14 歲的台灣國中生，${look}，姿勢：${pose}。主角的身材、長相、膚色都是一般正常的樣子，絕對不能當成錯誤。
+這張照片要清楚出現下面這些「可以靠自己整理改善」的外表問題：
+${keys.map((k,i)=>`${i+1}. ${FL[k].nm}（${FL[k].en}）`).join("\n")}
+另外請你自創 1 個新的外表問題，條件：可以靠整理或換衣服改善、照片看得出來、跟上面不重複；不能是身材、長相、膚色、痘痘、牙齒排列、性徵等身體特徵，也不能有任何性暗示。
+為了不要跟以前的照片重複，避開這些已經用過的組合：
+${(h.recent||[]).slice(-12).map(s=>"- "+s).join("\n")||"（目前沒有）"}
+請回傳：
+person_en：主角外觀的英文描述（髮型基底、穿著顏色款式、配件），要具體，讓每張照片都不一樣，但不要寫進錯誤。
+scene_en：背景細節的英文描述（具體的物品、人、動作）。
+camera_en：鏡頭角度與構圖（英文），要確保每個錯誤在這個姿勢與構圖下都看得到。
+new_flaw：自創錯誤 {nm 中文名稱 15 字內, why 為什麼不合適 25 字內, fix 怎麼改 20 字內, en 英文畫法描述}。
+summary：這張照片的一句中文摘要（20 字內，例如：夜市裡鳥窩頭男生拖鞋配襪子）。`;
+  const j=await gcall(txtModel(),[{text:prompt}],{temperature:1.1,responseMimeType:"application/json",responseSchema:{type:"OBJECT",properties:{person_en:{type:"STRING"},scene_en:{type:"STRING"},camera_en:{type:"STRING"},summary:{type:"STRING"},new_flaw:{type:"OBJECT",properties:{nm:{type:"STRING"},why:{type:"STRING"},fix:{type:"STRING"},en:{type:"STRING"}},required:["nm","why","fix","en"]}},required:["person_en","scene_en","camera_en","summary","new_flaw"]}});
+  return JSON.parse(j.candidates[0].content.parts[0].text);
+}
+async function makeRound(scene,n,log=()=>{},must=[]){
+  for(let attempt=1;attempt<=2;attempt++){
+    try{
+      const keys=pickFlaws(scene,n,must);
+      const spec=await writeSpec(scene,keys,log);
+      const flaws=keys.map(k=>({k,...FL[k]}));
+      if(spec.new_flaw&&spec.new_flaw.en&&spec.new_flaw.nm) flaws.push({k:"ai:"+spec.new_flaw.nm, ...spec.new_flaw});
+      log(`第二步：照描述畫圖（${spec.summary}）`);
+      const prompt=`Photorealistic candid photograph, realistic DSLR photo, natural skin texture, sharp focus. NOT a cartoon, NOT an illustration, NOT a 3D render.
+Subject: a Taiwanese junior high school student about 14 years old. ${spec.person_en}
+Setting: ${SCENES[scene].en}. ${spec.scene_en}
+Camera: ${spec.camera_en}
+This photo is for a classroom game "spot what is wrong with this person's grooming and clothing". The student must clearly show ALL of these problems, each large and easy to notice:
+${flaws.map((f,i)=>`${i+1}. ${f.en}`).join("\n")}
+Everything else looks ordinary. Normal everyday body and face, calm natural expression. No text, no captions, no arrows, no circles, no watermark.`;
+      const j=await gcall($("setImg").value.trim()||"gemini-2.5-flash-image",[{text:prompt}],{responseModalities:["TEXT","IMAGE"]});
+      const part=(j.candidates?.[0]?.content?.parts||[]).find(p=>p.inlineData||p.inline_data);
+      if(!part) throw new Error("沒有收到圖片（可能被安全規則擋下，或模型不支援畫圖）");
+      const inl=part.inlineData||part.inline_data, mime=inl.mimeType||inl.mime_type, data=inl.data;
+      log("第三步：AI 找出每個錯的位置");
+      const loc=await gcall(txtModel(),[{inline_data:{mime_type:mime,data}},{text:`你是嚴格的審題老師。這是一張「找出外表不合適的地方」遊戲照片。逐一檢查下面每個項目，是否「清楚、一眼就看得出來」地出現在照片裡。不明顯、畫錯、看不到，就 present=false。有出現的話，在 boxes 裡列出「每一個」看得到這個問題的地方各一個框，例如左右兩隻鞋、兩邊肩膀、兩隻手都要分開框。每個框格式 [ymin, xmin, ymax, xmax]，數值 0 到 1000，框要把那個地方完整包住。
+${flaws.map((f,i)=>`${i}. ${f.en}（${f.nm}）`).join("\n")}`}],
+        {responseMimeType:"application/json",responseSchema:{type:"ARRAY",items:{type:"OBJECT",properties:{i:{type:"INTEGER"},present:{type:"BOOLEAN"},boxes:{type:"ARRAY",items:{type:"ARRAY",items:{type:"INTEGER"}}}},required:["i","present","boxes"]}}});
+      const arr=JSON.parse(loc.candidates[0].content.parts[0].text);
+      const im=new Image(); await new Promise((res,rej)=>{ im.onload=res; im.onerror=rej; im.src=`data:${mime};base64,${data}`; });
+      const W=im.naturalWidth, H=im.naturalHeight, items=[];
+      arr.forEach(a=>{ const f=flaws[a.i]; if(!f||!a.present||items.some(x=>x.k===f.k)) return;
+        const raw=(Array.isArray(a.boxes)?a.boxes:[]).filter(b=>Array.isArray(b)&&b.length>=4);
+        const boxes=raw.map(b=>{ let [y0,x0,y1,x1]=b.map(v=>Math.max(0,Math.min(1000,v))); if(y1<=y0||x1<=x0) return null;
+          const pw=Math.max(0,90-(x1-x0))/2+25, ph=Math.max(0,90-(y1-y0))/2+25;   // 小框放大、再多留邊，學生比較好點中
+          x0=Math.max(0,x0-pw); x1=Math.min(1000,x1+pw); y0=Math.max(0,y0-ph); y1=Math.min(1000,y1+ph);
+          return [x0/1000*W, y0/1000*H, (x1-x0)/1000*W, (y1-y0)/1000*H]; }).filter(Boolean);
+        if(!boxes.length) return;
+        items.push({k:f.k, nm:f.nm, why:f.why, fix:f.fix, ai:f.k.startsWith("ai:"), boxes}); });
+      if(items.length<3) throw new Error(`只畫出 ${items.length} 個看得出來的錯`);
+      const hh=hist(); items.forEach(it=>{ if(!it.ai) hh.cnt[it.k]=(hh.cnt[it.k]||0)+1; }); hh.cnt["@"+scene]=(hh.cnt["@"+scene]||0)+1;
+      hh.recent=[...(hh.recent||[]), spec.summary].slice(-30); saveHist(hh);
+      return { id:"r"+Date.now()+Math.random().toString(36).slice(2,6), scene, summary:spec.summary, mime, data, W, H, items:items.slice(0,n+1), used:false, created:Date.now() };
+    }catch(e){ log("失敗："+e.message); if(attempt===2){ toast("AI 畫圖失敗："+esc(e.message),4000); return null; } }
+  }
+}
+
+/* ======================= 對戰 ======================= */
+const G={ round:0, sc:{A:0,B:0}, turn:"A", R:null, found:0, tleft:0, th:null, lastClick:null, over:true, missLog:{}, prefetch:null };
+function teamName(t){ return $(t==="A"?"nameA":"nameB").value.trim()||(t==="A"?"藍隊":"橘隊"); }
+function renderBoard(){
+  ["A","B"].forEach(t=>{ $("sc"+t).textContent=G.sc[t]; $("tn"+t).textContent=teamName(t); $("team"+t).classList.toggle("turn",G.turn===t&&!G.over); $("ar"+t).textContent=G.turn===t&&!G.over?"▶ 輪到你們點":""; });
+  $("rndTxt").textContent=`第 ${G.round} / ${CFG.rounds} 局`;
+  $("leftTxt").textContent=G.R?(G.over?"本局結束":`還有 ${G.R.items.length-G.found} 個`):"";
+}
+function startTimer(){ clearInterval(G.th); G.tleft=CFG.time; const bar=$("tbar"); bar.style.width="100%";
+  G.th=setInterval(()=>{ if($("over").classList.contains("on")) return; G.tleft-=.25; bar.style.width=Math.max(0,G.tleft/CFG.time*100)+"%"; bar.classList.toggle("warn",G.tleft<=10);
+    if(G.tleft<=10 && Math.abs(G.tleft-Math.round(G.tleft))<.01) beep("tick");
+    if(G.tleft<=0){ clearInterval(G.th); toast("⏰ 時間到！"); reveal(); } },250); }
+$("startBtn").onclick=async()=>{
+  saveKey(); const all=await dbAll(), fresh=all.filter(r=>!r.used).length;
+  if(!fresh && !key()){ toast("題庫沒有照片，也沒有金鑰可以現場畫"); return; }
+  if(fresh<CFG.rounds && key()){
+    const need=CFG.rounds-fresh;
+    if(confirm(`題庫只剩 ${fresh} 張沒用過，這場要 ${CFG.rounds} 局。
+要先畫好另外 ${need} 張再開始嗎？（約 ${need} 分鐘）
+按「取消」就直接開始，比賽中邊玩邊畫。`)){
+      const old=CFG.gen; CFG.gen=need; await $("genBtn").onclick(); CFG.gen=old;
+      if((await dbAll()).filter(r=>!r.used).length<CFG.rounds && !confirm("有幾張沒畫成功（訊息在題庫區），還是要開始嗎？")) return;
+    }
+  }
+  G.round=0; G.sc={A:0,B:0}; G.missLog={}; G.prefetch=null;
+  $("setup").style.display="none"; $("game").style.display="block"; nextRound();
+};
+$("quitBtn").onclick=()=>{ clearInterval(G.th); G.over=true; $("game").style.display="none"; $("setup").style.display="block"; renderBank(); };
+async function getRound(){
+  const fresh=shuffle((await dbAll()).filter(r=>!r.used));
+  if(fresh.length) return fresh[0];
+  if(G.prefetch){ const r=await G.prefetch; G.prefetch=null; if(r && !r.used) return r; }
+  if(!key()) return null;
+  const r=await makeRound(pickScene(),CFG.n,m=>$("loadTxt").textContent=m,MUST);
+  if(r) await dbPut(r); return r;
+}
+async function prefetchNext(){
+  if(G.prefetch || !key() || G.round>=CFG.rounds) return;
+  if((await dbAll()).filter(r=>!r.used).length>0) return;
+  G.prefetch=makeRound(pickScene(),CFG.n,()=>{},MUST).then(async r=>{ if(r) await dbPut(r); return r; });
+}
+async function nextRound(){
+  G.round++; G.over=true; G.found=0; G.lastClick=null; $("teacherBtn").disabled=true; $("nextBtn").style.display="none";
+  G.turn = G.round%2===1?"A":"B"; $("foundList").innerHTML=`<div class="muted">點照片裡覺得不合適的地方。</div>`;
+  $("loading").classList.add("on"); $("loadTxt").textContent="準備照片";
+  const R=await getRound(); $("loading").classList.remove("on");
+  if(!R){ toast("拿不到照片，請回設定先畫題庫",3000); $("quitBtn").click(); return; }
+  R.used=true; await dbPut(R);
+  G.R=JSON.parse(JSON.stringify(R)); G.R.items.forEach(it=>it.by=null);
+  $("sceneTxt").textContent="場景："+(SCENES[R.scene]?.nm||"");
+  $("svg").setAttribute("viewBox",`0 0 ${R.W} ${R.H}`);
+  $("svg").innerHTML=`<image href="data:${R.mime};base64,${R.data}" width="${R.W}" height="${R.H}"/><g id="marks"></g>`;
+  G.over=false; $("revealBtn").disabled=false; $("passBtn").disabled=false;
+  renderBoard(); startTimer(); prefetchNext();
+}
+function svgPoint(evt){ const svg=$("svg"), pt=svg.createSVGPoint(); pt.x=evt.clientX; pt.y=evt.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function mark(x,y,cls,label){
+  const s=G.R.W/800, g=$("marks"), col=cls==="A"?"#3B82C4":cls==="B"?"#E07B39":"#C0392B";
+  if(cls==="x") g.insertAdjacentHTML("beforeend",`<g>${[["#fff",10],["#C0392B",6]].map(([c,w])=>`<line x1="${x-14*s}" y1="${y-14*s}" x2="${x+14*s}" y2="${y+14*s}" stroke="${c}" stroke-width="${w*s}"/><line x1="${x+14*s}" y1="${y-14*s}" x2="${x-14*s}" y2="${y+14*s}" stroke="${c}" stroke-width="${w*s}"/>`).join("")}</g>`);
+  else g.insertAdjacentHTML("beforeend",`<circle cx="${x}" cy="${y}" r="${38*s}" fill="none" stroke="#fff" stroke-width="${11*s}"/><circle cx="${x}" cy="${y}" r="${38*s}" fill="none" stroke="${col}" stroke-width="${7*s}" ${cls==="miss"?`stroke-dasharray="${12*s} ${9*s}"`:""}/><circle cx="${x+34*s}" cy="${y-34*s}" r="${17*s}" fill="${col}" stroke="#fff" stroke-width="${3*s}"/><text x="${x+34*s}" y="${y-28*s}" font-size="${19*s}" font-weight="900" fill="#fff" text-anchor="middle">${label}</text>`);
+}
+$("svg").addEventListener("click",evt=>{
+  if(G.over||$("over").classList.contains("on")||!G.R) return;
+  const p=svgPoint(evt), inB=b=>p.x>=b[0]&&p.x<=b[0]+b[2]&&p.y>=b[1]&&p.y<=b[1]+b[3], inBox=it=>bx(it).some(inB);
+  const area=it=>Math.min(...bx(it).filter(inB).map(b=>b[2]*b[3]));
+  const cand=G.R.items.filter(it=>!it.by&&inBox(it)).sort((a,b)=>area(a)-area(b));
+  if(cand.length){ const b=bx(cand[0]).find(inB); return hit(cand[0], b); }
+  if(G.R.items.some(it=>it.by&&inBox(it))) return toast("這個已經被找到了，換別的地方");
+  miss(p);
+});
+function hit(it,b){
+  it.by=G.turn; G.found++; G.sc[G.turn]++; beep("ok");
+  b=b||bx(it)[0]; mark(b[0]+b[2]/2, b[1]+b[3]/2, G.turn, G.found); addFound(it,G.turn); renderBoard();
+  const t=G.turn;
+  $("ovBox").innerHTML=`<h2>🎯 找到了！＋1</h2><div style="font-size:30px;font-weight:900;text-align:center">${esc(it.nm)}</div>
+    <div style="font-size:22px;text-align:center;margin:12px 0">加分題：<b>${esc(teamName(t))}</b>，為什麼不合適？要怎麼改？（說給老師聽）</div>
+    <div class="row" style="justify-content:center"><button class="btn g big" id="fixYes">說對了 ＋1</button><button class="btn big" id="fixNo">沒說出來</button></div>`;
+  $("over").classList.add("on");
+  const done=ok=>{ if(ok){ G.sc[t]++; beep("ok"); }
+    $("ovBox").innerHTML=`<h2>${ok?"👏 加分！":"💡 答案"}</h2><div style="font-size:22px;text-align:center"><b>為什麼不合適：</b>${esc(it.why)}<br><span style="color:var(--green);font-weight:900">怎麼改：${esc(it.fix)}</span></div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn yel big" id="goOn">繼續（同一隊再點）</button></div>`;
+    $("goOn").onclick=()=>{ $("over").classList.remove("on"); renderBoard(); if(G.found>=G.R.items.length){ toast("🎉 全部找到了！"); reveal(); } }; };
+  $("fixYes").onclick=()=>done(true); $("fixNo").onclick=()=>done(false);
+}
+function miss(p){
+  beep("no"); mark(p.x,p.y,"x"); G.lastClick={x:p.x,y:p.y,team:G.turn}; $("teacherBtn").disabled=false;
+  toast(`✘ 這裡沒問題<div class="sub">換 ${esc(teamName(G.turn==="A"?"B":"A"))}</div>`,1300);
+  G.turn=G.turn==="A"?"B":"A"; renderBoard();
+}
+$("passBtn").onclick=()=>{ if(G.over) return; G.turn=G.turn==="A"?"B":"A"; renderBoard(); toast(`換 ${esc(teamName(G.turn))}`,1000); };
+$("teacherBtn").onclick=()=>{
+  const c=G.lastClick; if(!c||G.over) return;
+  const nm=prompt("老師判定這一點也算對。這個錯誤叫什麼？（例如：眼鏡很髒）",""); if(nm===null) return;
+  G.sc[c.team]++; mark(c.x,c.y,c.team,"★"); addFound({nm:nm||"老師加分",fix:"老師說明"},c.team);
+  G.turn=c.team; $("teacherBtn").disabled=true; G.lastClick=null; renderBoard(); beep("ok");
+};
+function addFound(it,team){ const fl=$("foundList"); if(fl.querySelector(".muted")) fl.innerHTML="";
+  fl.insertAdjacentHTML("beforeend",`<div class="fitem ${team}"><b>${esc(it.nm)}</b>　<span class="muted">${esc(teamName(team))}</span><br><span class="fix">改：${esc(it.fix)}</span></div>`); }
+$("revealBtn").onclick=()=>{ if(!G.over) reveal(); };
+function reveal(){
+  if(G.over) return; G.over=true; clearInterval(G.th); $("teacherBtn").disabled=true; $("revealBtn").disabled=true; $("passBtn").disabled=true;
+  const missed=G.R.items.filter(it=>!it.by);
+  missed.forEach(it=>{ bx(it).forEach(b=>mark(b[0]+b[2]/2,b[1]+b[3]/2,"miss","?")); G.missLog[it.nm]=(G.missLog[it.nm]||0)+1; });
+  const fl=$("foundList"); if(fl.querySelector(".muted")) fl.innerHTML="";
+  missed.forEach(it=>fl.insertAdjacentHTML("beforeend",`<div class="fitem miss"><b>沒找到：${esc(it.nm)}</b><br>${esc(it.why)}<br><span class="fix">改：${esc(it.fix)}</span></div>`));
+  renderBoard();
+  const after=()=>{ const last=G.round>=CFG.rounds; $("nextBtn").textContent=last?"看總成績":"下一局"; $("nextBtn").onclick=last?finish:nextRound; $("nextBtn").style.display="inline-block"; };
+  if(missed.length){
+    $("ovBox").innerHTML=`<h2>🔍 沒找到的錯</h2>${missed.map(it=>`<div class="fitem miss" style="font-size:20px"><b style="font-size:22px">${esc(it.nm)}</b><br>為什麼不合適：${esc(it.why)}<br><span class="fix">怎麼改：${esc(it.fix)}</span></div>`).join("")}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn yel big" id="afterReveal">回到照片講解</button></div>`;
+    $("over").classList.add("on"); $("afterReveal").onclick=()=>{ $("over").classList.remove("on"); after(); };
+  } else after();
+}
+function finish(){
+  beep("win"); const a=G.sc.A, b=G.sc.B, win=a===b?"平手！":`${esc(teamName(a>b?"A":"B"))} 獲勝！`;
+  const ml=Object.entries(G.missLog).sort((x,y)=>y[1]-x[1]).slice(0,4);
+  $("ovBox").innerHTML=`<h2>🏆 ${win}</h2><div class="row" style="justify-content:center;font-size:34px;font-weight:900;gap:40px"><span style="color:var(--A)">${esc(teamName("A"))} ${a}</span><span style="color:var(--B)">${esc(teamName("B"))} ${b}</span></div>
+   ${ml.length?`<div style="margin-top:14px;font-size:20px;font-weight:900">這場最常漏掉的：</div>${ml.map(([n,c])=>`<div class="fitem miss">${esc(n)}（漏了 ${c} 次）</div>`).join("")}`:`<div style="margin-top:14px;font-size:20px;text-align:center">每個錯都被找到了！</div>`}
+   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn yel big" id="again">再來一場</button><button class="btn" id="toSetup">回設定</button></div>`;
+  $("over").classList.add("on");
+  $("again").onclick=()=>{ $("over").classList.remove("on"); G.round=0; G.sc={A:0,B:0}; G.missLog={}; nextRound(); };
+  $("toSetup").onclick=()=>{ $("over").classList.remove("on"); $("quitBtn").click(); };
+}
+$("testKey").onclick=async()=>{ saveKey(); const st=$("keyStatus"); st.className="status"; st.textContent="測試中…";
+  try{ await gcall($("setModel").value.trim(),[{text:"回答 ok"}],{}); st.className="status ok"; st.textContent="金鑰可以用。按下面的「開始畫圖」畫一張，就能確認畫圖模型。"; }
+  catch(e){ st.className="status bad"; st.textContent="連線失敗："+e.message; } };
+try{ if(window.top!==window.self) toast("這個頁面被包在預覽視窗裡，請下載後用 Chrome 開",4000); }catch(e){}
+let MUST=[];
+(function(){ const box=$("mustBox"); Object.entries(FL).forEach(([k,f])=>{ const c=document.createElement("span"); c.className="chip"; c.textContent=f.nm.split("，")[0]; c.title=f.nm;
+  c.onclick=()=>{ if(MUST.includes(k)){ MUST=MUST.filter(x=>x!==k); c.classList.remove("on"); } else { if(MUST.length>=2){ toast("最多指定 2 個"); return; } MUST.push(k); c.classList.add("on"); } };
+  box.appendChild(c); }); })();
+openDB().then(renderBank);
+</script>
+</body>
+</html>

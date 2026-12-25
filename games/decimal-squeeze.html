@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>十分逼近大冒險</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "微軟正黑體", sans-serif;
+  background: #F3F1E8; color: #16150F; font-size: 18px;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; cursor: pointer; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 16px 20px 28px; }
+
+/* 報頭 */
+.np { display: flex; align-items: center; gap: 16px; border-bottom: 5px solid #16150F; padding-bottom: 12px; }
+.logo { width: 60px; height: 60px; flex: none; background: #FFD335; border: 3px solid #16150F; border-radius: 10px; display: grid; place-items: center; font-size: 30px; font-weight: 900; box-shadow: 5px 5px 0 #16150F; }
+.np-main { flex: 1; }
+.np-sub { font-size: 14px; font-weight: 700; letter-spacing: .25em; color: #55534B; }
+.np-title { font-size: 30px; font-weight: 900; line-height: 1.25; }
+.lv { border: 3px solid #16150F; border-radius: 8px; font-weight: 900; padding: 2px 12px; background: #fff; }
+
+/* 輸入區 */
+.setup { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0; background: #fff; border: 3px solid #16150F; border-radius: 12px; padding: 12px 16px; box-shadow: 4px 4px 0 #16150F; }
+.setup b { font-size: 20px; }
+.setup input { font: inherit; font-size: 26px; font-weight: 900; width: 120px; padding: 4px 10px; border: 3px solid #16150F; border-radius: 8px; text-align: center; }
+.btn { border: 3px solid #16150F; border-radius: 10px; background: #FFD335; font-weight: 900; font-size: 19px; padding: 8px 18px; box-shadow: 3px 3px 0 #16150F; }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #16150F; }
+.btn.ghost { background: #fff; }
+.setup .msg { color: #C0392B; font-weight: 700; }
+
+.grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+@media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+.card { background: #fff; border: 3px solid #16150F; border-radius: 14px; padding: 14px 18px; box-shadow: 5px 5px 0 #16150F; }
+.card + .card { margin-top: 18px; }
+.tag { display: inline-block; background: #16150F; color: #fff; border-radius: 6px; font-size: 15px; font-weight: 700; letter-spacing: .15em; padding: 2px 10px; margin-right: 8px; }
+.ttl { font-size: 20px; font-weight: 900; margin-bottom: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.ttl small { font-size: 15px; color: #55534B; font-weight: 700; margin-left: 6px; }
+
+/* 根號 */
+.rt { display: inline-flex; align-items: stretch; vertical-align: -0.18em; white-space: nowrap; margin: 0 .05em; }
+.rt .sg { width: .6em; flex: none; overflow: visible; }
+.rt .rad { border-top: .09em solid #16150F; padding: .06em .12em 0; line-height: 1.15; }
+
+/* 主角卡：上根號、下數字 */
+.hero { display: flex; gap: 22px; align-items: stretch; flex-wrap: wrap; }
+.stack { flex: none; width: 230px; border: 4px solid #16150F; border-radius: 16px; overflow: hidden; text-align: center; box-shadow: 6px 6px 0 #16150F; }
+.stack .top { background: #FFD335; font-size: 58px; font-weight: 900; padding: 14px 6px 10px; border-bottom: 4px solid #16150F; }
+.stack .eq { font-size: 22px; font-weight: 900; color: #55534B; padding-top: 6px; }
+.stack .bot { font-size: 50px; font-weight: 900; padding: 0 6px 12px; font-variant-numeric: tabular-nums; min-height: 82px; }
+.stack .bot.empty { color: #B9B6AB; }
+.side { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 10px; }
+.steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.st { border: 3px solid #16150F; border-radius: 999px; padding: 4px 14px; font-weight: 900; font-size: 16px; background: #fff; color: #8a877c; border-color: #B9B6AB; }
+.st.on { background: #FFD335; color: #16150F; border-color: #16150F; }
+.st.done { background: #16150F; color: #fff; border-color: #16150F; }
+.mission { font-size: 20px; font-weight: 700; line-height: 1.6; }
+.mission b { background: #FFD335; padding: 0 6px; }
+.bracket { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 30px; font-weight: 900; }
+.bracket input { font: inherit; font-size: 28px; font-weight: 900; width: 140px; text-align: center; padding: 4px 6px; border: 3px solid #16150F; border-radius: 10px; font-variant-numeric: tabular-nums; }
+.bracket input:focus { outline: 4px solid #FFD335; }
+.fb { min-height: 32px; font-size: 19px; font-weight: 700; }
+.fb.ok { color: #1E7A3C; }
+.fb.no { color: #C0392B; }
+
+/* 數線 */
+.nl-info { font-size: 16px; color: #55534B; font-weight: 700; margin-bottom: 4px; }
+svg.nl { width: 100%; height: auto; display: block; user-select: none; }
+svg.nl .tick { cursor: pointer; }
+svg.nl .tick:hover rect { fill: #FFF3C2; }
+.legend { display: flex; gap: 18px; font-size: 15px; font-weight: 700; color: #55534B; flex-wrap: wrap; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #16150F; vertical-align: -2px; margin-right: 4px; }
+
+/* 紀錄 */
+table.log { width: 100%; border-collapse: collapse; font-size: 18px; font-variant-numeric: tabular-nums; }
+.log th { background: #16150F; color: #fff; padding: 6px; font-size: 15px; }
+.log td { border-bottom: 2px solid #E4E1D6; padding: 5px 8px; text-align: center; }
+.log td.big { color: #C0392B; font-weight: 900; }
+.log td.small { color: #1E5F9E; font-weight: 900; }
+.log td.eq { color: #1E7A3C; font-weight: 900; }
+.logbox { max-height: 300px; overflow-y: auto; }
+.empty-log { color: #8a877c; text-align: center; padding: 14px; }
+
+/* 計算機 */
+.calc { position: sticky; top: 14px; }
+.disp { background: #16150F; color: #fff; border-radius: 10px; padding: 8px 14px; text-align: right; margin-bottom: 12px; }
+.disp .ex { font-size: 17px; color: #CFCBBE; min-height: 24px; word-break: break-all; }
+.disp .val { font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; word-break: break-all; line-height: 1.2; }
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.k { border: 3px solid #16150F; border-radius: 12px; background: #fff; font-size: 28px; font-weight: 900; padding: 12px 0; box-shadow: 3px 3px 0 #16150F; }
+.k:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #16150F; }
+.k.op { background: #F3F1E8; }
+.k.sq { background: #FFD335; font-size: 26px; }
+.k.wide { grid-column: span 2; }
+.k.fn { font-size: 20px; }
+.calc-tip { font-size: 15px; color: #55534B; font-weight: 700; margin-top: 10px; line-height: 1.5; }
+
+/* 完成 */
+.done-box { display: none; text-align: center; padding: 18px; }
+.done-box.show { display: block; }
+.done-box .big { font-size: 44px; font-weight: 900; }
+.done-box .stars { font-size: 46px; letter-spacing: .15em; }
+.pick { display: flex; gap: 16px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+.pick button { font-size: 30px; font-weight: 900; padding: 8px 26px; }
+.hide { display: none !important; }
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #16150F; color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 20px; font-weight: 700; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 9; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="np">
+    <div class="logo">數</div>
+    <div class="np-main">
+      <div class="np-sub">攻略本｜數學 2-1</div>
+      <div class="np-title">十分逼近大冒險：根號到底是多少？</div>
+    </div>
+    <div class="lv">LV.5</div>
+  </div>
+
+  <div class="setup">
+    <b>我要找</b>
+    <span style="font-size: 28px; font-weight: 900;" id="setupRt"></span>
+    <input id="nIn" type="number" min="1" max="9999" step="1" value="19" aria-label="根號裡的數">
+    <button class="btn" id="startBtn">開始逼近</button>
+    <span class="msg" id="setupMsg"></span>
+  </div>
+
+  <div class="grid" id="game">
+    <div>
+      <div class="card">
+        <div class="hero">
+          <div class="stack">
+            <div class="top" id="topRt"></div>
+            <div class="eq">≒</div>
+            <div class="bot empty" id="botNum">？</div>
+          </div>
+          <div class="side">
+            <div class="steps" id="steps"></div>
+            <div class="mission" id="mission"></div>
+            <div class="bracket" id="bracket">
+              <input id="lo" inputmode="decimal" placeholder="？" aria-label="比較小的數">
+              <span>＜</span><span id="midRt"></span><span>＜</span>
+              <input id="hi" inputmode="decimal" placeholder="？" aria-label="比較大的數">
+              <button class="btn" id="checkBtn">檢查</button>
+            </div>
+            <div class="fb" id="fb"></div>
+            <div><button class="btn ghost" id="hintBtn">給我提示</button></div>
+          </div>
+        </div>
+        <div class="done-box" id="pickBox">
+          <div class="mission" id="pickQ"></div>
+          <div class="pick" id="pickBtns"></div>
+          <div class="fb" id="pickFb"></div>
+        </div>
+        <div class="done-box" id="doneBox">
+          <div class="big" id="doneText"></div>
+          <div class="stars" id="stars"></div>
+          <div class="mission" id="doneInfo"></div>
+          <button class="btn" id="againBtn">換一個數字再玩</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ttl"><span class="tag">數線放大鏡</span><span id="nlTitle"></span><small>點刻度，可以把數字放進計算機</small></div>
+        <svg class="nl" id="nl" viewBox="0 0 900 150"></svg>
+        <div class="legend">
+          <span><span class="dot" style="background:#7FB2E5"></span>平方比目標小</span>
+          <span><span class="dot" style="background:#E8836F"></span>平方比目標大</span>
+          <span><span class="dot" style="background:#5FBF7C"></span>平方剛好相等</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ttl"><span class="tag">試算紀錄</span>在計算機按 x² 會自動記下來</div>
+        <div class="logbox">
+          <table class="log"><thead><tr><th>試的數</th><th>平方</th><th>和目標比</th></tr></thead><tbody id="logBody"></tbody></table>
+          <div class="empty-log" id="emptyLog">還沒有紀錄：先在計算機輸入一個數，再按 x²</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card calc">
+      <div class="ttl"><span class="tag">計算機</span></div>
+      <div class="disp"><div class="ex" id="ex">&nbsp;</div><div class="val" id="val">0</div></div>
+      <div class="keys">
+        <button class="k fn" data-k="C">C</button>
+        <button class="k fn" data-k="back">⌫</button>
+        <button class="k sq wide" data-k="sq">x²</button>
+        <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button><button class="k op" data-k="/">÷</button>
+        <button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button><button class="k op" data-k="*">×</button>
+        <button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button><button class="k op" data-k="-">−</button>
+        <button class="k" data-k="0">0</button><button class="k" data-k=".">.</button><button class="k op" data-k="=">＝</button><button class="k op" data-k="+">＋</button>
+      </div>
+      <div class="calc-tip">輸入一個數（例如 4.3），按 <b>x²</b> 看它的平方。<br>平方比目標小 → 再大一點；平方比目標大 → 再小一點。</div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SG = '<svg class="sg" viewBox="0 0 12 20" preserveAspectRatio="none"><path d="M0.5 11.5 L3 10 L6 19 L11 0.6 L12 0.6" fill="none" stroke="#16150F" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+const R = x => `<span class="rt">${SG}<span class="rad">${x}</span></span>`;
+const $ = id => document.getElementById(id);
+const STEP_NAMES = ["整數", "小數第一位", "小數第二位", "小數第三位"];
+
+// 全部用「千分之一」為單位的整數來算，避免小數誤差
+const S = 1000;
+let N = 19, NS = 19 * S * S;          // N 放大 10^6 後
+let stage = 0, L = 0, span = 0;       // 本關數線：從 L 開始、每格 span（皆以 1/1000 為單位）
+let tries = [], sqCount = 0, wrong = 0, finished = false, perfect = false, finalLo = 0, finalHi = 0;
+
+function toU(str) {  // "4.35" -> 4350；不合法或超過三位小數回傳 null
+  str = String(str).trim();
+  if (!/^\d+(\.\d{0,3})?$/.test(str)) return null;
+  const [a, b = ""] = str.split(".");
+  return parseInt(a, 10) * S + parseInt((b + "000").slice(0, 3), 10);
+}
+function fmt(u, d) {  // u（千分之一單位）-> 指定小數位數
+  const s = (u / S).toFixed(3);
+  if (d === undefined) return s.replace(/\.?0+$/, "");
+  return (u / S).toFixed(d);
+}
+function sqStr(u) {  // u² 的精確字串
+  const v = BigInt(u) * BigInt(u);
+  let s = v.toString().padStart(7, "0");
+  let r = s.slice(0, -6) + "." + s.slice(-6);
+  r = r.replace(/0+$/, "").replace(/\.$/, "");
+  return r;
+}
+function cmpN(u) { const v = u * u; return v < NS ? -1 : v > NS ? 1 : 0; }
+function stepU() { return [1000, 100, 10, 1][stage]; }
+
+function setup(n) {
+  N = n; NS = n * S * S;
+  stage = 0; tries = []; sqCount = 0; wrong = 0; finished = false;
+  const r = Math.floor(Math.sqrt(n) + 1e-9);
+  perfect = r * r === n;
+  // 整數關的數線：涵蓋答案附近 10 個整數
+  const start = Math.max(0, Math.min(r - 4, Math.floor(r / 10) * 10));
+  L = start * S; span = 1000;
+  $("topRt").innerHTML = R(n);
+  $("midRt").innerHTML = R(n);
+  $("setupRt").innerHTML = "";
+  $("lo").value = ""; $("hi").value = "";
+  $("pickBox").classList.remove("show"); $("doneBox").classList.remove("show");
+  $("bracket").classList.remove("hide"); $("hintBtn").classList.remove("hide");
+  $("fb").textContent = ""; $("fb").className = "fb";
+  setBot(null);
+  clearCalc();
+  render();
+}
+
+function setBot(u) {
+  const b = $("botNum");
+  if (u === null) { b.textContent = "？"; b.classList.add("empty"); }
+  else { b.textContent = fmt(u, stage === 0 ? undefined : stage); b.classList.remove("empty"); }
+}
+
+function render() {
+  $("steps").innerHTML = STEP_NAMES.map((t, i) => `<span class="st ${i < stage || finished ? "done" : i === stage ? "on" : ""}">${i < stage || finished ? "✓ " : ""}${t}</span>`).join("");
+  if (!finished) {
+    const ex = ["4 和 5", "4.3 和 4.4", "4.35 和 4.36", "4.358 和 4.359"][stage];
+    $("mission").innerHTML = perfect && stage === 0
+      ? `${R(N)} 是哪一個整數？找到它，就在左右兩格都填它。`
+      : `第 ${stage + 1} 關：找出 <b>${STEP_NAMES[stage]}</b>的兩個相鄰數，把 ${R(N)} 夾在中間（像 ${ex} 這樣相鄰）。`;
+  }
+  drawLine();
+  drawLog();
+}
+
+function drawLine() {
+  const svg = $("nl");
+  const x0 = 50, x1 = 850, y = 70;
+  const d = stage === 0 ? 0 : stage;
+  $("nlTitle").textContent = `${fmt(L, d)} ～ ${fmt(L + span * 10, d)}，每格 ${fmt(span)}`;
+  let h = `<line x1="${x0 - 20}" y1="${y}" x2="${x1 + 25}" y2="${y}" stroke="#16150F" stroke-width="4"/><polygon points="${x1 + 30},${y} ${x1 + 16},${y - 8} ${x1 + 16},${y + 8}" fill="#16150F"/>`;
+  for (let i = 0; i <= 10; i++) {
+    const u = L + span * i, x = x0 + (x1 - x0) * i / 10;
+    h += `<g class="tick" data-u="${u}"><rect x="${x - 34}" y="${y - 40}" width="68" height="100" rx="8" fill="transparent"/>` +
+         `<line x1="${x}" y1="${y - 14}" x2="${x}" y2="${y + 14}" stroke="#16150F" stroke-width="3"/>` +
+         `<text x="${x}" y="${y + 44}" text-anchor="middle" font-size="${d >= 2 ? 19 : 22}" font-weight="700" font-family="Noto Sans TC, sans-serif">${fmt(u, d)}</text></g>`;
+  }
+  // 已試過、落在這段數線上的點
+  const seen = new Set();
+  tries.forEach(t => {
+    if (t.u < L || t.u > L + span * 10 || seen.has(t.u)) return;
+    seen.add(t.u);
+    const x = x0 + (x1 - x0) * (t.u - L) / (span * 10);
+    const c = t.c < 0 ? "#7FB2E5" : t.c > 0 ? "#E8836F" : "#5FBF7C";
+    h += `<circle cx="${x}" cy="${y}" r="11" fill="${c}" stroke="#16150F" stroke-width="2.5" pointer-events="none"/>`;
+  });
+  h += `<text x="${x0}" y="22" font-size="18" font-weight="900" font-family="Noto Sans TC, sans-serif" fill="#55534B">找找看：${N} 的根號在哪兩格中間？</text>`;
+  svg.innerHTML = h;
+  svg.querySelectorAll(".tick").forEach(g => g.addEventListener("click", () => {
+    const u = +g.dataset.u;
+    calcSet(fmt(u));
+    toast(`已放進計算機：${fmt(u)}，按 x² 試試`);
+  }));
+}
+
+function drawLog() {
+  const body = $("logBody");
+  $("emptyLog").classList.toggle("hide", tries.length > 0);
+  body.innerHTML = tries.slice().reverse().map(t => {
+    const cls = t.c < 0 ? "small" : t.c > 0 ? "big" : "eq";
+    const word = t.c < 0 ? `比 ${N} 小 ↑ 再大一點` : t.c > 0 ? `比 ${N} 大 ↓ 再小一點` : `剛好等於 ${N}！`;
+    return `<tr><td>${fmt(t.u)}</td><td>${fmt(t.u)}² ＝ ${sqStr(t.u)}</td><td class="${cls}">${word}</td></tr>`;
+  }).join("");
+}
+
+function check() {
+  if (finished) return;
+  const fb = $("fb");
+  const lo = toU($("lo").value), hi = toU($("hi").value);
+  const say = (ok, msg) => { if (!ok) wrong++; fb.className = "fb " + (ok ? "ok" : "no"); fb.innerHTML = msg; };
+  if (lo === null || hi === null) return say(false, `兩格都要填數字，最多到小數點後第 ${Math.max(stage, 1)} 位喔！`);
+  const st = stepU();
+  if (perfect && stage === 0) {
+    if (lo === hi && cmpN(lo) === 0) return win(lo, lo);
+    if (lo * lo === NS || hi * hi === NS) return say(false, `已經找到了！${fmt(lo * lo === NS ? lo : hi)}² 剛好等於 ${N}，左右兩格都填它。`);
+  }
+  if (lo % st !== 0 || hi % st !== 0) return say(false, `這一關只要寫到${STEP_NAMES[stage]}就好。`);
+  if (hi - lo !== st) return say(false, `兩個數要「相鄰」：差 ${fmt(st)}，像 ${["4 和 5", "4.3 和 4.4", "4.35 和 4.36", "4.358 和 4.359"][stage]}。`);
+  const cl = cmpN(lo), ch = cmpN(hi);
+  if (cl === 0) return win(lo, lo);
+  if (ch === 0) return win(hi, hi);
+  if (cl > 0) return say(false, `${fmt(lo)}² ＝ ${sqStr(lo)}，已經比 ${N} 大了 → 左邊的數要再小一點。`);
+  if (ch < 0) return say(false, `${fmt(hi)}² ＝ ${sqStr(hi)}，還比 ${N} 小 → 右邊的數要再大一點。`);
+  // 正確
+  say(true, `答對！${fmt(lo)}² ＝ ${sqStr(lo)} ＜ ${N} ＜ ${sqStr(hi)} ＝ ${fmt(hi)}²`);
+  setBot(lo);
+  if (stage === 3) { finalLo = lo; finalHi = hi; return askPick(); }
+  setTimeout(() => {
+    stage++; L = lo; span = stepU();
+    $("lo").value = ""; $("hi").value = "";
+    fb.className = "fb ok"; fb.innerHTML = `數線放大了！現在找${STEP_NAMES[stage]}：答案在 ${fmt(lo)} 和 ${fmt(hi)} 中間。`;
+    render();
+  }, 900);
+}
+
+function askPick() {
+  $("bracket").classList.add("hide"); $("hintBtn").classList.add("hide");
+  $("pickBox").classList.add("show");
+  $("pickQ").innerHTML = `最後一題：${fmt(finalLo, 3)} 和 ${fmt(finalHi, 3)}，哪一個比較靠近 ${R(N)}？<br><span style="font-size:16px;color:#55534B">提示：看誰的平方離 ${N} 比較近（可以用計算機算 ${N} − 平方）</span>`;
+  $("pickBtns").innerHTML = [finalLo, finalHi].map(u => `<button class="btn ghost" data-u="${u}">${fmt(u, 3)}</button>`).join("");
+  $("pickBtns").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const u = +b.dataset.u;
+    const dLo = NS - finalLo * finalLo, dHi = finalHi * finalHi - NS;
+    const best = dLo <= dHi ? finalLo : finalHi;
+    if (u === best) win(best, null, dLo, dHi);
+    else { wrong++; $("pickFb").className = "fb no"; $("pickFb").innerHTML = `再想想：${fmt(finalLo, 3)}² 差 ${N} 有 ${(dLo / 1e6).toFixed(6).replace(/0+$/, "")}，${fmt(finalHi, 3)}² 差 ${(dHi / 1e6).toFixed(6).replace(/0+$/, "")}，哪個小？`; }
+  }));
+}
+
+function win(u, exact, dLo, dHi) {
+  finished = true;
+  $("bracket").classList.add("hide"); $("hintBtn").classList.add("hide"); $("pickBox").classList.remove("show");
+  $("doneBox").classList.add("show");
+  setBot(u);
+  $("botNum").textContent = exact !== undefined && exact !== null ? fmt(u) : fmt(u, 3);
+  const star = wrong <= 1 ? 3 : wrong <= 4 ? 2 : 1;
+  $("stars").textContent = "★".repeat(star) + "☆".repeat(3 - star);
+  if (exact !== undefined && exact !== null) {
+    $("doneText").innerHTML = `${R(N)} ＝ ${fmt(u)}`;
+    $("doneInfo").innerHTML = `${fmt(u)} × ${fmt(u)} 剛好等於 ${N}，所以 ${N} 是完全平方數！<br>試算 ${sqCount} 次、答錯 ${wrong} 次。`;
+  } else {
+    $("doneText").innerHTML = `${R(N)} ≒ ${fmt(u, 3)}`;
+    $("doneInfo").innerHTML = `你從整數一路逼近到小數點後第三位，試算 ${sqCount} 次、答錯 ${wrong} 次。<br>${fmt(u, 3)}² ＝ ${sqStr(u)}，跟 ${N} 只差一點點！`;
+  }
+  render();
+}
+
+function hint() {
+  const st = stepU();
+  // 找出正確的下界（不透露答案，只建議先試哪一格）
+  let lo = L;
+  while ((lo + st) * (lo + st) < NS && lo + st <= L + span * 10) lo += st;
+  const tested = tries.filter(t => t.u >= L && t.u <= L + span * 10);
+  const sm = tested.filter(t => t.c < 0).map(t => t.u), bg = tested.filter(t => t.c > 0).map(t => t.u);
+  const a = sm.length ? Math.max(...sm) : L, b = bg.length ? Math.min(...bg) : L + span * 10;
+  if (b - a <= st) { $("fb").className = "fb ok"; $("fb").innerHTML = `看數線上的藍點和紅點：${fmt(a)} 的平方比 ${N} 小、${fmt(b)} 的平方比 ${N} 大，答案就在這兩個中間！`; return; }
+  const mid = a + Math.round((b - a) / st / 2) * st;
+  $("fb").className = "fb ok";
+  $("fb").innerHTML = `先試試 ${fmt(mid)}：把它放進計算機，按 x²，看平方比 ${N} 大還是小。`;
+  calcSet(fmt(mid));
+}
+
+/* ---------- 計算機 ---------- */
+let cur = "0", acc = null, op = null, fresh = true;
+function clearCalc() { cur = "0"; acc = null; op = null; fresh = true; $("ex").innerHTML = "&nbsp;"; showCalc(); }
+function calcSet(s) { cur = s; fresh = true; acc = null; op = null; $("ex").innerHTML = "&nbsp;"; showCalc(); }
+function showCalc() { $("val").textContent = cur; }
+function nice(x) { if (!isFinite(x)) return "錯誤"; let s = (+x.toFixed(8)).toString(); return s; }
+function doOp(a, b, o) { return o === "+" ? a + b : o === "-" ? a - b : o === "*" ? a * b : o === "/" ? a / b : b; }
+const OPS = { "+": "＋", "-": "−", "*": "×", "/": "÷" };
+function press(k) {
+  if (/^\d$/.test(k)) { cur = fresh || cur === "0" ? k : cur + k; fresh = false; }
+  else if (k === ".") { if (fresh) { cur = "0."; fresh = false; } else if (!cur.includes(".")) cur += "."; }
+  else if (k === "C") return clearCalc();
+  else if (k === "back") { if (!fresh) cur = cur.length > 1 ? cur.slice(0, -1) : "0"; }
+  else if (k in OPS) {
+    if (acc !== null && op && !fresh) cur = nice(doOp(acc, +cur, op));
+    acc = +cur; op = k; fresh = true;
+    $("ex").textContent = `${nice(acc)} ${OPS[k]}`;
+  }
+  else if (k === "=") {
+    if (op === null) return;
+    const b = +cur;
+    $("ex").textContent = `${nice(acc)} ${OPS[op]} ${nice(b)} ＝`;
+    cur = nice(doOp(acc, b, op)); acc = null; op = null; fresh = true;
+  }
+  else if (k === "sq") {
+    const u = toU(cur);
+    if (u !== null) {
+      $("ex").textContent = `${fmt(u)}² ＝ ${fmt(u)} × ${fmt(u)} ＝`;
+      cur = sqStr(u); fresh = true; acc = null; op = null;
+      if (!finished) {
+        sqCount++;
+        tries.push({ u, c: cmpN(u) });
+        render();
+      }
+    } else {
+      const x = +cur;
+      $("ex").textContent = `${cur}² ＝`;
+      cur = nice(x * x); fresh = true;
+    }
+  }
+  showCalc();
+}
+document.querySelectorAll(".k").forEach(b => b.addEventListener("click", () => press(b.dataset.k)));
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") { if (e.key === "Enter") { e.target.id === "nIn" ? start() : check(); } return; }
+  const map = { Enter: "=", Backspace: "back", Escape: "C", "^": "sq", s: "sq", x: "*" };
+  const k = map[e.key] || e.key;
+  if (/^[\d.+\-*/=]$/.test(k) || ["back", "C", "sq"].includes(k)) { e.preventDefault(); press(k === "=" ? "=" : k); }
+});
+
+/* ---------- 開始 ---------- */
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1600); }
+function start() {
+  const v = $("nIn").value.trim();
+  const n = Number(v);
+  if (!/^\d+$/.test(v) || n < 1 || n > 9999) { $("setupMsg").textContent = "請輸入 1～9999 的正整數"; return; }
+  $("setupMsg").textContent = "";
+  setup(n);
+  toast(`開始找 ${n} 的根號！`);
+}
+$("startBtn").addEventListener("click", start);
+$("checkBtn").addEventListener("click", check);
+$("hintBtn").addEventListener("click", hint);
+$("againBtn").addEventListener("click", () => { $("nIn").focus(); $("nIn").select(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+setup(19);
+</script>
+</body>
+</html>

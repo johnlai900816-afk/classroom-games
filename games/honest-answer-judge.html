@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="社會技巧課說話濾鏡第 3 堂雙隊搶答遊戲：判斷回答是說謊、委婉還是太直。">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>真心話判官｜說話濾鏡 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: app screen · genre: playful · theme: series identity (by request, same arcade look as the other filter games) · nav: none, a full-screen two-team board · signature: three big buzzer buttons per team around one verdict card · states: idle, picked, locked, correct, revealed */
+/* Hallmark · pre-emit critique: one card in the middle, three buttons per side, nothing else competes · weakest: dense setup panel on the title screen, accepted because the teacher sets it once */
+/* Hallmark · waive 39b · start button 85px · the start button is pressed once on a wall-mounted touch screen and must read from across the room */
+/* Hallmark · waive 24b · padding off scale · spacing is tuned to the fixed 1600 by 900 stage shared by every game in the series */
+:root{
+ --A:#3FA9FF;--B:#FF8A3C;--G:#2FD67B;--Y:#FFD335;--R:#FF3B4E;
+ --ink:#0E0C12;--pan:#1C1822;--line:rgba(255,255,255,.14);--dim:#A59CB0;--paper:#F4F1E8;--text:#16150F;--white:#FBFAF6;--black:#050508;
+ --shadeA:#1B5E93;--drop:rgba(0,0,0,.6);--veil:rgba(0,0,0,.72);--shadeB:#9A4A17;--shadeY:#8A6D00;--shadeR:#7A0F1A;--glow:rgba(255,211,53,.25);
+ --f-body:"Noto Sans TC","Microsoft JhengHei",sans-serif;--f-disp:Anton,"Noto Sans TC",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--black);overflow:hidden;overflow-x:clip;font-family:var(--f-body);color:var(--white);-webkit-user-select:none;user-select:none;touch-action:none}
+input{-webkit-user-select:text;user-select:text;touch-action:auto;font-family:var(--f-body)}
+button{font-family:var(--f-body);color:inherit;cursor:pointer;border:none;touch-action:none}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:4px solid var(--Y);outline-offset:3px;transition:none}
+#stage{position:absolute;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:radial-gradient(800px 520px at 50% 40%,var(--pan),transparent 75%),var(--ink)}
+.screen{position:absolute;inset:0;display:none}.screen.on{display:block}
+.disp{font-family:var(--f-disp);font-style:italic}
+.logo{position:absolute;left:0;right:0;top:56px;text-align:center;font-size:150px;line-height:1;text-shadow:6px 6px 0 var(--black)}
+.logo span{color:var(--Y)}
+.logo2{position:absolute;left:0;right:0;top:228px;text-align:center;font-size:30px;font-weight:900;color:var(--Y)}
+.how{position:absolute;left:150px;right:150px;top:298px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.how div{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+.how b{display:block;font-size:30px;margin-bottom:6px}.how p{font-size:22px;line-height:1.45;color:var(--paper)}.how em{font-style:normal;font-weight:900}
+.setup{position:absolute;left:150px;right:150px;top:505px;display:grid;grid-template-columns:1fr 1.1fr 1.2fr;gap:18px}
+.panel{color:var(--paper);background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px 20px}
+.panel h4{font-size:18px;color:var(--dim);margin-bottom:8px;font-weight:700}
+.panel input[type=text],.panel input[type=password]{width:100%;font-size:24px;font-weight:700;background:var(--ink);border:2px solid var(--dim);border-radius:8px;color:var(--white);padding:7px 12px;margin-bottom:8px}
+.seg{display:flex;gap:8px;margin-bottom:8px}.seg button{flex:1;font-size:21px;font-weight:700;padding:9px 0;border-radius:8px;background:var(--ink);border:1px solid var(--line)}
+.seg button.on{background:var(--Y);color:var(--text);border-color:var(--Y)}
+.chk{display:flex;align-items:center;gap:10px;font-size:20px}.chk input{width:24px;height:24px}
+.btn{font-size:22px;font-weight:900;padding:10px 22px;border-radius:10px;background:var(--line);border:1px solid var(--line)}
+.btn.sm{font-size:18px;padding:7px 14px}
+.btn.go{position:absolute;left:50%;transform:translateX(-50%) skewX(-8deg);top:770px;font-size:44px;padding:14px 90px;background:var(--Y);color:var(--text);border:none;border-radius:6px;box-shadow:0 10px 0 var(--shadeY)}
+#aiMsg{font-size:17px;color:var(--dim);margin-top:6px;min-height:24px}
+/* 對戰 */
+.top{position:absolute;left:0;right:0;top:0;height:84px;display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.sc{display:flex;align-items:center;gap:16px;font-size:36px;font-weight:900}.sc.A{color:var(--A)}.sc.B{color:var(--B)}
+.sc b{font-family:var(--f-disp);font-style:italic;font-size:62px;color:var(--white);min-width:70px;text-align:center}
+.sc i{font-style:normal;font-size:22px;color:var(--Y);min-width:90px}
+.rd{text-align:center}.rd b{font-size:30px}.rd p{font-size:17px;color:var(--dim);font-weight:700}
+.mid{position:absolute;left:470px;width:660px;top:100px;bottom:20px;display:flex;flex-direction:column;align-items:center}
+.card{width:100%;background:var(--paper);color:var(--text);border-radius:22px;padding:24px 34px 28px;box-shadow:0 18px 40px var(--drop);position:relative;text-align:center}
+.card.gold{box-shadow:0 0 0 8px var(--Y),0 18px 40px var(--drop)}
+.card .gtag{position:absolute;top:-20px;right:26px;background:var(--Y);color:var(--text);font-size:22px;font-weight:900;padding:4px 16px;border-radius:999px;display:none}
+.card.gold .gtag{display:block}
+.card .q{font-size:26px;font-weight:700;line-height:1.4;color:var(--text);opacity:.75}
+.card .a{margin-top:14px;font-size:44px;font-weight:900;line-height:1.35}
+.card.pop{animation:cpop .35s ease-out}@keyframes cpop{from{transform:scale(.85);opacity:0}}
+.bar{margin-top:18px;width:100%;height:18px;background:var(--pan);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--Y);transform-origin:0 50%}
+.bar.low i{background:var(--R)}
+.info{margin-top:16px;width:100%;text-align:center;font-size:25px;font-weight:700;line-height:1.45}
+.verdict{font-size:56px;line-height:1.1}
+.fix{margin-top:10px;background:var(--pan);border:2px solid var(--G);border-radius:16px;padding:12px 18px;font-size:27px;font-weight:900;color:var(--G)}
+.fix small{display:block;font-size:18px;color:var(--dim);font-weight:700}
+.info .btn{margin-top:14px;font-size:28px;padding:12px 46px;background:var(--Y);color:var(--text);border:none}
+.side{position:absolute;top:100px;width:430px;bottom:20px;display:flex;flex-direction:column;gap:14px}
+.side.A{left:18px}.side.B{right:18px}
+.who{height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:900;background:var(--line)}
+.side.A .who b{color:var(--A)}.side.B .who b{color:var(--B)}
+.jb{flex:1;border-radius:20px;font-size:52px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .08s ease-out,opacity .2s ease-out}
+.jb small{font-size:20px;font-weight:700}
+.jb:active{transform:translateY(5px)}
+.jb.L{background:var(--pan);border:4px solid var(--dim);color:var(--paper)}
+.jb.W{background:var(--Y);color:var(--text);box-shadow:0 8px 0 var(--shadeY)}
+.jb.Z{background:var(--R);color:var(--white);box-shadow:0 8px 0 var(--shadeR)}
+.side.lock .jb{opacity:.25;pointer-events:none}
+.side.done .jb{pointer-events:none}
+.jb.pick{outline:6px solid var(--white);outline-offset:4px}
+.jb.right{outline:6px solid var(--G);outline-offset:4px}
+.stamp{position:absolute;left:20px;right:20px;top:44%;text-align:center;z-index:5;pointer-events:none;font-size:64px;text-shadow:5px 5px 0 var(--black);display:none}
+.side.show .stamp{display:block;animation:spop .4s ease-out}@keyframes spop{from{transform:scale(1.8);opacity:0}}
+.lockmsg{position:absolute;left:20px;right:20px;top:46%;text-align:center;font-size:30px;font-weight:900;color:var(--R);display:none;z-index:5}
+.side.lock .lockmsg{display:block}
+#cd{position:absolute;inset:0;display:none;place-items:center;background:var(--veil);z-index:30;font-size:330px}
+#cd.on{display:grid}#cd span{animation:spop .6s ease-out}
+.endT{position:absolute;left:0;right:0;top:44px;text-align:center;font-size:120px;text-shadow:6px 6px 0 var(--black)}
+.endS{position:absolute;left:0;right:0;top:196px;text-align:center;font-size:30px;font-weight:700;color:var(--dim)}
+.stats{position:absolute;left:150px;width:430px;top:270px;display:grid;gap:12px;align-content:start}
+.stats div{font-variant-numeric:tabular-nums;background:var(--pan);border-radius:12px;padding:14px 20px;display:flex;justify-content:space-between;font-size:26px;font-weight:700}
+.miss{position:absolute;left:610px;right:150px;top:270px;height:470px;background:var(--pan);border-radius:14px;padding:18px 24px;overflow:auto;touch-action:pan-y}
+.miss h4{font-size:24px;color:var(--Y);margin-bottom:10px}
+.miss p{font-size:23px;line-height:1.45;padding:9px 0;border-bottom:1px solid var(--line)}
+.miss p b{color:var(--G)}.miss p s{color:var(--R)}
+.endB{position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center;gap:20px}
+.endB .btn{font-size:32px;padding:16px 48px}.endB .btn.y{background:var(--Y);color:var(--text);border:none}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="screen on" id="title">
+    <div class="logo disp">真心話<span>判官</span></div>
+    <div class="logo2">說話濾鏡 3｜找亮點，不說謊</div>
+    <div class="how">
+      <div><b>1　看回答</b><p>中間出現一個情境，和某人<em>說出口的回答</em>。</p></div>
+      <div><b>2　搶答判決</b><p>這句是<em>說謊</em>、<em style="color:var(--Y)">委婉</em>、還是<em style="color:var(--R)">太直</em>？最快按對的隊 +2。按錯這張就被鎖住，換對手搶 +1。</p></div>
+      <div><b>3　連對加碼</b><p>連續答對有連擊加分。<em style="color:var(--Y)">金色卡</em>分數加倍。</p></div>
+    </div>
+    <div class="setup">
+      <div class="panel"><h4>隊伍</h4>
+        <input type="text" id="nmA" value="藍隊" style="color:var(--A)" aria-label="藍隊名稱">
+        <input type="text" id="nmB" value="橘隊" style="color:var(--B)" aria-label="橘隊名稱">
+      </div>
+      <div class="panel"><h4>卡數（一場約 6 分鐘）</h4>
+        <div class="seg" id="segN"><button data-v="10">10 張</button><button data-v="14" class="on">14 張</button><button data-v="20">20 張</button></div>
+        <label class="chk"><input type="checkbox" id="optS" checked>音效</label>
+      </div>
+      <div class="panel"><h4>AI 出新卡（可不填，沒填用內建 30 張）</h4>
+        <input type="password" id="key" placeholder="Gemini 金鑰 AIza…" aria-label="Gemini 金鑰">
+        <button class="btn sm" id="aiBtn">AI 出 12 張新的</button>
+        <div id="aiMsg"></div>
+      </div>
+    </div>
+    <button class="btn go disp" id="startBtn">開庭</button>
+  </section>
+
+  <section class="screen" id="game">
+    <div class="top">
+      <div class="sc A"><span id="tA"></span><b id="pA">0</b><i id="cA"></i></div>
+      <div class="rd"><b id="rNo"></b><p>說謊、委婉、太直？</p></div>
+      <div class="sc B"><i id="cB" style="text-align:right"></i><b id="pB">0</b><span id="tB"></span></div>
+    </div>
+    <div class="side A" id="sA"></div>
+    <div class="mid">
+      <div class="card" id="card"><span class="gtag">金色卡 ×2</span><div class="q" id="q"></div><div class="a" id="a"></div></div>
+      <div class="bar" id="bar"><i id="barI"></i></div>
+      <div class="info" id="info"></div>
+    </div>
+    <div class="side B" id="sB"></div>
+  </section>
+
+  <section class="screen" id="end"></section>
+  <div id="cd"><span class="disp"></span></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fit(){const s=Math.min(innerWidth/1600,innerHeight/900),st=$("stage");if(!s)return;st.style.transform=`scale(${s})`;st.style.left=(innerWidth-1600*s)/2+"px";st.style.top=(innerHeight-900*s)/2+"px"}
+addEventListener("resize",fit);fit();setInterval(fit,1000);
+const show=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+let AC=null;
+function snd(k){if(!$("optS").checked)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+ const P={ok:[[660,.08],[990,.16]],bad:[[180,.28]],buzz:[[520,.05]],go:[[440,.1],[660,.1],[990,.22]],cd:[[330,.15]],tick:[[1000,.03]],win:[[523,.12],[659,.12],[784,.12],[1046,.4]],gold:[[784,.07],[988,.07],[1175,.07],[1568,.2]]}[k]||[];let at=t;
+ P.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=k==="bad"?"sawtooth":"square";o.frequency.value=f;g.gain.setValueAtTime(.08,at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g).connect(AC.destination);o.start(at);o.stop(at+d);at+=d})}catch(e){}}
+
+/* 題庫：[情境, 回答, 類型 L 說謊 W 委婉 Z 太直, 委婉版（類型不是 W 時給）] */
+const NAME={L:"說謊",W:"委婉",Z:"太直"};
+const BANK=[
+ ["朋友送你不喜歡的鑰匙圈，問：「喜歡嗎？」","「這是我收過最棒的禮物！」","L","「謝謝你記得我，顏色很亮很好找。」"],
+ ["朋友送你不喜歡的鑰匙圈，問：「喜歡嗎？」","「謝謝你，你一定挑很久吧？」","W",""],
+ ["朋友送你不喜歡的鑰匙圈，問：「喜歡嗎？」","「我不喜歡這種東西耶。」","Z","「謝謝你想到我，我會掛在書包上。」"],
+ ["同學問：「我畫得好看嗎？」你覺得普通","「你根本是畫家，比老師還厲害！」","L","「眼睛畫得很有神，你畫很久吧？」"],
+ ["同學問：「我畫得好看嗎？」你覺得普通","「好像小學生畫的。」","Z","「顏色用得很大膽，我很喜歡這隻狗。」"],
+ ["同學問：「我畫得好看嗎？」你覺得普通","「這隻貓的眼睛畫得好可愛。」","W",""],
+ ["阿姨問：「菜好吃嗎？」其實太鹹","「太鹹了，我吃不下。」","Z","「謝謝阿姨，這個湯很香。」"],
+ ["阿姨問：「菜好吃嗎？」其實太鹹","「謝謝阿姨，我要再添一碗飯配。」","W",""],
+ ["阿姨問：「菜好吃嗎？」其實太鹹","「這是全世界最好吃的菜！」","L","「謝謝阿姨辛苦煮，這道湯很好喝。」"],
+ ["朋友剪了新髮型，問：「怎麼樣？」你覺得剪太短","「看起來很清爽，夏天一定很涼。」","W",""],
+ ["朋友剪了新髮型，問：「怎麼樣？」你覺得剪太短","「好像被狗啃的。」","Z","「看起來很清爽，很有精神。」"],
+ ["朋友剪了新髮型，問：「怎麼樣？」你覺得剪太短","「超帥，你是明星吧！」","L","「剪短很清爽，很適合夏天。」"],
+ ["同學問：「我明天的報告可以嗎？」字太小","「這張圖很清楚，字放大會更好。」","W",""],
+ ["同學問：「我明天的報告可以嗎？」字太小","「完美，一個字都不用改！」","L","「圖很清楚，字放大後面也看得到。」"],
+ ["同學問：「我明天的報告可以嗎？」字太小","「整個都很爛，重做吧。」","Z","「謝謝你先給我看，字放大會更清楚。」"],
+ ["朋友問：「我唱歌好聽嗎？」你覺得普通","「難聽死了，不要再唱了。」","Z","「你高音那段很有感情。」"],
+ ["朋友問：「我唱歌好聽嗎？」你覺得普通","「你很喜歡這首歌對不對？唱得好投入。」","W",""],
+ ["朋友問：「我唱歌好聽嗎？」你覺得普通","「你可以去參加歌唱比賽了！」","L","「你唱得好投入，這首歌很適合你。」"],
+ ["同學送你自己烤的餅乾，有點焦","「謝謝你做給我，形狀好可愛。」","W",""],
+ ["同學送你自己烤的餅乾，有點焦","「有點焦耶，你烤失敗了。」","Z","「謝謝你，下次可以教我做嗎？」"],
+ ["朋友問：「我這張自拍帥嗎？」","「普通，你本人比較醜。」","Z","「這張光線很好，看起來很有精神。」"],
+ ["朋友問：「我這張自拍帥嗎？」","「這張光線很好，笑得很自然。」","W",""],
+ ["朋友問：「我的新鞋好看嗎？」你覺得普通","「好俗，夜市一大堆。」","Z","「顏色很適合你，走起來舒服嗎？」"],
+ ["朋友問：「我的新鞋好看嗎？」你覺得普通","「這是我看過最好看的鞋！」","L","「顏色很亮，跟你的外套很搭。」"],
+ ["同學問：「我的作文好嗎？」老師還沒收","「開頭很吸引人，結尾多一句會更完整。」","W",""],
+ ["同學問：「我的作文好嗎？」老師還沒收","「寫得很無聊，我看不下去。」","Z","「開頭很有趣，結尾再寫一句感想會更好。」"],
+ ["媽媽穿新衣服問：「好看嗎？」你覺得顏色太亮","「好有精神，很適合出去玩。」","W",""],
+ ["媽媽穿新衣服問：「好看嗎？」你覺得顏色太亮","「顏色好刺眼，像螢光筆。」","Z","「好有精神，這個顏色很顯眼。」"],
+ ["朋友給你看他做的影片，問：「好看嗎？」音樂太大聲","「畫面好漂亮，音樂小聲一點會更好。」","W",""],
+ ["朋友給你看他做的影片，問：「好看嗎？」音樂太大聲","「這部可以拿去電影院播了！」","L","「畫面好漂亮，音樂小聲一點會更好。」"],
+].map(([q,a,t,fix])=>({q,a,t,fix}));
+let AIQ=[];
+const key=()=>$("key").value.trim();$("key").value=LS.get("gm_key")||"";
+const segv=id=>document.querySelector(`#${id} .on`).dataset.v;
+document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}));
+async function aiMake(){if(!key()){$("aiMsg").textContent="沒有金鑰，直接用內建題庫就可以玩";return}
+ LS.set("gm_key",key());$("aiBtn").disabled=true;$("aiMsg").textContent="AI 出題中，約 10 秒……";
+ const prompt=`你是台灣國中社會技巧課的出題老師，學生是國中生。單元「被問意見的時候」：別人問你覺得怎樣，回答分三種。
+L 說謊：說了不是真的誇張好話。W 委婉：說真話，挑真心的亮點說，改得了才給小建議。Z 太直：真話但很傷人（批評外表、作品、食物）。
+請出 12 張卡，L、W、Z 各 4 張，情境貼近國中校園、家裡、手機，不要出現人名，不要有性暗示。
+每張：q 情境（含對方問的話，以及你心裡的真實感受）25 字內；a 你說出口的回答，用「」括起來，20 字內；t 類型 L、W 或 Z；fix 當 t 不是 W 時，給一句委婉版的回答（用「」括起來，20 字內），t 是 W 時給空字串。`;
+ const schema={type:"OBJECT",properties:{qs:{type:"ARRAY",items:{type:"OBJECT",properties:{q:{type:"STRING"},a:{type:"STRING"},t:{type:"STRING"},fix:{type:"STRING"}},required:["q","a","t","fix"]}}},required:["qs"]};
+ try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${LS.get("gm_model")||"gemini-2.5-flash"}:generateContent`,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":key()},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:1.1,responseMimeType:"application/json",responseSchema:schema}})});
+  clearTimeout(tm);if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json(),d=JSON.parse(j.candidates[0].content.parts[0].text);
+  const cut=(s,n)=>String(s||"").slice(0,n);
+  AIQ=(d.qs||[]).map(x=>({q:cut(x.q,34),a:cut(x.a,26),t:["L","W","Z"].includes(x.t)?x.t:"",fix:cut(x.fix,26),ai:1})).filter(x=>x.q&&x.a&&x.t&&(x.t==="W"||x.fix));
+  $("aiMsg").textContent=AIQ.length?`AI 出了 ${AIQ.length} 張，這場會先用這些`:"AI 回傳的格式不對，用內建題庫"}
+ catch(e){$("aiMsg").textContent="AI 沒有回應（"+e.message+"），用內建題庫"}
+ $("aiBtn").disabled=false}
+$("aiBtn").onclick=aiMake;
+
+/* ---------- 對戰 ---------- */
+const SEC=10;let S=null,tickT=null;
+const tn=t=>$(t==="A"?"nmA":"nmB").value.trim()||(t==="A"?"藍隊":"橘隊");
+const pd=(el,f)=>el.addEventListener("pointerdown",e=>{e.preventDefault();f(e)});
+const other=t=>t==="A"?"B":"A";
+function start(){const n=+segv("segN");const q=[...shuffle(AIQ),...shuffle(BANK)].slice(0,n);
+ const golds=new Set(shuffle([...Array(q.length).keys()].slice(2)).slice(0,Math.max(2,Math.round(q.length/5))));
+ S={n:q.length,ri:0,q,golds,pt:{A:0,B:0},right:{A:0,B:0},wrong:{A:0,B:0},combo:{A:0,B:0},best:{A:0,B:0},log:[]};
+ $("tA").textContent=tn("A");$("tB").textContent=tn("B");$("pA").textContent=0;$("pB").textContent=0;$("cA").textContent="";$("cB").textContent="";
+ ["A","B"].forEach(t=>$("s"+t).innerHTML=`<div class="who"><b>${esc(tn(t))}</b><span class="wn"></span></div>
+  <button class="jb L" data-v="L">說謊<small>不是真的</small></button>
+  <button class="jb W" data-v="W">委婉<small>真話，挑好的說</small></button>
+  <button class="jb Z" data-v="Z">太直<small>真話，但很傷人</small></button>
+  <div class="stamp disp"></div><div class="lockmsg">按錯了，這張鎖住</div>`);
+ ["A","B"].forEach(t=>$("s"+t).querySelectorAll(".jb").forEach(b=>pd(b,()=>judge(t,b.dataset.v,b))));
+ show("game");countdown(round)}
+function countdown(cb){const c=$("cd"),s=c.firstElementChild;let n=3;c.classList.add("on");const step=()=>{if(n===0){c.classList.remove("on");snd("go");return cb()}s.textContent=n;s.style.animation="none";void s.offsetWidth;s.style.animation="";snd("cd");n--;setTimeout(step,650)};step()}
+function round(){const q=S.q[S.ri],gold=S.golds.has(S.ri);S.cur={q,gold,phase:"play",lock:{A:0,B:0},winner:null,left:SEC,pick:{A:null,B:null}};
+ $("rNo").textContent=`第 ${S.ri+1} 張｜共 ${S.n} 張`;$("q").textContent=q.q;$("a").textContent=q.a;
+ const c=$("card");c.className="card"+(gold?" gold":"");void c.offsetWidth;c.classList.add("pop");if(gold)snd("gold");
+ $("info").innerHTML=`<p style="color:var(--dim)">看完就搶，最快按對的隊得分</p>`;$("bar").className="bar";
+ ["A","B"].forEach(t=>{const el=$("s"+t);el.className=`side ${t}`;el.querySelectorAll(".jb").forEach(b=>b.classList.remove("pick","right"));el.querySelector(".wn").textContent=`換 ${S.ri%2+1} 號按`});
+ clearInterval(tickT);bar();tickT=setInterval(()=>{const C=S.cur;C.left-=.1;bar();if(C.left<=3&&Math.abs(C.left-Math.round(C.left))<.05)snd("tick");if(C.left<=0){clearInterval(tickT);reveal()}},100)}
+function bar(){const C=S.cur;$("barI").style.transform=`scaleX(${Math.max(0,C.left/SEC)})`;$("bar").classList.toggle("low",C.left<=3)}
+function judge(t,v,b){const C=S.cur;if(!C||C.phase!=="play"||C.lock[t])return;snd("buzz");C.pick[t]=v;b.classList.add("pick");
+ if(v===C.q.t){const first=!C.lock[other(t)];let g=first?2:1;S.combo[t]++;S.best[t]=Math.max(S.best[t],S.combo[t]);if(S.combo[t]>=3)g+=1;if(C.gold)g*=2;
+  S.pt[t]+=g;S.right[t]++;C.winner=t;C.gain=g;$("p"+t).textContent=S.pt[t];snd("ok");reveal()}
+ else{C.lock[t]=1;S.wrong[t]++;S.combo[t]=0;$("s"+t).classList.add("lock");snd("bad");combo();
+  if(C.lock.A&&C.lock.B)reveal()}}
+function combo(){["A","B"].forEach(t=>$("c"+t).textContent=S.combo[t]>=2?`連對 ${S.combo[t]}`:"")}
+function reveal(){const C=S.cur;if(C.phase!=="play")return;C.phase="rev";clearInterval(tickT);const q=C.q;combo();
+ ["A","B"].forEach(t=>{if(t!==C.winner)S.combo[t]=0});combo();
+ S.log.push({q,winner:C.winner});
+ ["A","B"].forEach(t=>{const el=$("s"+t);el.classList.add("done");el.classList.remove("lock");el.querySelector(`.jb[data-v="${q.t}"]`).classList.add("right");
+  const st=el.querySelector(".stamp");
+  if(C.winner===t){st.innerHTML=`+${C.gain}`;st.style.color="var(--G)";el.classList.add("show")}
+  else if(C.lock[t]){st.textContent="按錯";st.style.color="var(--R)";el.classList.add("show")}});
+ S.ri++;const last=S.ri>=S.n;
+ const col={L:"var(--paper)",W:"var(--Y)",Z:"var(--R)"}[q.t];
+ $("info").innerHTML=`<div class="verdict disp" style="color:${col}">判決：${NAME[q.t]}</div>${q.t!=="W"?`<div class="fix"><small>換成委婉版，大聲唸一次</small>${esc(q.fix)}</div>`:`<p style="color:var(--dim);margin-top:8px">說真話，又挑了真心的亮點說</p>`}<button class="btn" id="nx">${last?"看結果":"下一張"}</button>`;
+ pd($("nx"),()=>last?end():round())}
+function end(){clearInterval(tickT);const w=S.pt.A===S.pt.B?null:S.pt.A>S.pt.B?"A":"B";snd("win");show("end");
+ const row=(l,k)=>`<div><span>${l}</span><span><b style="color:var(--A)">${S[k].A}</b>　｜　<b style="color:var(--B)">${S[k].B}</b></span></div>`;
+ const fixes=S.log.filter(l=>l.q.t!=="W");
+ $("end").innerHTML=`<div class="endT disp" style="color:${w?`var(--${w})`:"var(--white)"}">${w?esc(tn(w))+" 獲勝":"平手"}</div>
+ <div class="endS">${esc(tn("A"))} ${S.pt.A} 分｜${esc(tn("B"))} ${S.pt.B} 分</div>
+ <div class="stats">${row("總分","pt")}${row("答對","right")}${row("按錯","wrong")}${row("最長連對","best")}</div>
+ <div class="miss"><h4>說謊、太直的回答｜改成委婉版</h4>${fixes.map(l=>`<p><s>${esc(l.q.a)}</s><br><b>${esc(l.q.fix)}</b></p>`).join("")||"<p>這場都是委婉的回答。</p>"}</div>
+ <div class="endB"><button class="btn y" id="again">再來一場</button><button class="btn" id="home">回標題</button></div>`;
+ $("again").onclick=start;$("home").onclick=()=>show("title")}
+$("startBtn").onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}start()};
+</script>
+</body>
+</html>
