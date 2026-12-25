@@ -90,6 +90,35 @@ input.f, select.f { width:100%; border:3px solid var(--ink); border-radius:10px;
 ol.how { padding-left:24px; font-size:17px; line-height:1.7; margin:0; }
 .pill { display:inline-block; border:2px solid var(--ink); border-radius:999px; padding:0 10px; font-size:14px; font-weight:700; background:var(--cream); vertical-align:middle; }
 .pill.on { background:#DDF3E4; }
+/* 手機版：只改 600px 以下，電腦和大螢幕照舊 */
+@media (max-width:600px) {
+  body { font-size:17px; -webkit-text-size-adjust:100%; }
+  button { touch-action:manipulation; }
+  .wrap { padding:12px 14px 32px; }
+  .nameplate { gap:10px; border-bottom-width:4px; padding-bottom:8px; margin-bottom:12px; }
+  .nameplate > div:nth-child(2) { min-width:0; }
+  .logo-sq { width:42px; height:42px; font-size:22px; box-shadow:3px 3px 0 var(--ink); }
+  .np-series { font-size:12px; letter-spacing:.12em; } .np-title { font-size:18px; line-height:1.35; }
+  .np-lv { flex:none; font-size:14px; padding:2px 8px; border-width:2px; }
+  .tab { min-height:44px; padding:4px 12px; font-size:16px; box-shadow:3px 3px 0 var(--ink); }
+  .grid { grid-template-columns:minmax(0,1fr); }
+  .card { padding:14px; box-shadow:4px 4px 0 var(--ink); }
+  .sec { font-size:17px; gap:6px 8px; flex-wrap:wrap; } .sec small { font-size:14px; }
+  .scene { font-size:22px; min-height:84px; } .scene.small { font-size:20px; min-height:60px; }
+  .btnrow { gap:10px; }
+  .btn { min-height:44px; padding:8px 14px; font-size:17px; box-shadow:3px 3px 0 var(--ink); }
+  .btn.sm { font-size:15px; padding:4px 12px; }
+  .btn.big { flex:1 1 100%; padding:12px; font-size:21px; }
+  .result { padding:10px 14px; font-size:17px; }
+  .lamp { width:44px; height:44px; font-size:17px; }
+  .persona { gap:12px; align-items:flex-start; } .persona > div:last-child { min-width:0; }
+  .avatar { width:58px; height:58px; font-size:28px; border-radius:12px; box-shadow:3px 3px 0 var(--ink); }
+  .pname { font-size:21px; line-height:1.4; } .clue span { font-size:15px; }
+  .bub { max-width:90%; padding:6px 12px; font-size:18px; }
+  .inrow { flex-wrap:wrap; } .inrow input { flex:1 1 100%; min-width:0; min-height:48px; font-size:18px; } .inrow .btn.yel { flex:1; }
+  .jgrid { gap:6px; } .jitem { padding:6px 4px; font-size:15px; border-width:2px; }
+  .stars { font-size:30px; } #jTip { font-size:17px !important; }
+}
 </style>
 </head>
 <body>

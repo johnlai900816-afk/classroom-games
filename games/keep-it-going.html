@@ -138,6 +138,49 @@ ol.how { padding-left:24px; font-size:17px; line-height:1.7; margin:0; }
 .cert { border:4px double var(--ink); border-radius:12px; padding:14px 20px; margin:12px 0; background:#FFF3C2; font-size:22px; font-weight:700; }
 .questbar { display:none; border:3px solid var(--ink); border-radius:12px; background:#FFF3C2; padding:8px 16px; font-weight:900; font-size:19px; margin-bottom:12px; }
 .questbar.on { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+/* 手機版：只改 600px 以下，電腦和大螢幕照舊 */
+@media (max-width:600px) {
+  body { font-size:17px; -webkit-text-size-adjust:100%; }
+  button { touch-action:manipulation; }
+  .wrap { padding:12px 14px 32px; }
+  .nameplate { gap:10px; border-bottom-width:4px; padding-bottom:8px; margin-bottom:12px; }
+  .nameplate > div:nth-child(2) { min-width:0; }
+  .logo-sq { width:42px; height:42px; font-size:22px; box-shadow:3px 3px 0 var(--ink); }
+  .np-series { font-size:12px; letter-spacing:.12em; } .np-title { font-size:18px; line-height:1.35; }
+  .np-lv { flex:none; font-size:14px; padding:2px 8px; border-width:2px; }
+  .tab { min-height:44px; padding:4px 12px; font-size:16px; box-shadow:3px 3px 0 var(--ink); }
+  .grid { grid-template-columns:minmax(0,1fr); }
+  .card { padding:14px; box-shadow:4px 4px 0 var(--ink); }
+  .sec { font-size:17px; gap:6px 8px; flex-wrap:wrap; } .sec small { font-size:14px; }
+  .scene { font-size:22px; min-height:84px; } .scene.small { font-size:20px; min-height:60px; }
+  .btnrow { gap:10px; }
+  .btn { min-height:44px; padding:8px 14px; font-size:17px; box-shadow:3px 3px 0 var(--ink); }
+  .btn.sm { font-size:15px; padding:4px 12px; }
+  .btn.big { flex:1 1 100%; padding:12px; font-size:21px; }
+  .result { padding:10px 14px; font-size:17px; }
+  .lamp { width:44px; height:44px; font-size:17px; }
+  .persona { gap:12px; align-items:flex-start; } .persona > div:last-child { min-width:0; }
+  .avatar { width:58px; height:58px; font-size:28px; border-radius:12px; box-shadow:3px 3px 0 var(--ink); }
+  .pname { font-size:21px; line-height:1.4; } .clue span { font-size:15px; }
+  .bub { max-width:90%; padding:6px 12px; font-size:18px; }
+  .inrow { flex-wrap:wrap; } .inrow input { flex:1 1 100%; min-width:0; min-height:48px; font-size:18px; } .inrow .btn.yel { flex:1; }
+  .jgrid { gap:6px; } .jitem { padding:6px 4px; font-size:15px; border-width:2px; }
+  .stars { font-size:30px; } #jTip { font-size:17px !important; }
+  .btn.opt { font-size:19px; line-height:1.5; }
+  .seg { max-width:100%; } .seg button { min-width:44px; min-height:44px; padding:4px 9px; font-size:15px; } .sec .seg { margin-left:0 !important; }
+  .scene .ctx { font-size:16px; } .scene .who { font-size:14px; }
+  .ball { min-width:48px; height:40px; font-size:16px; }
+  .rally { font-size:17px; margin-top:4px; } .rally .n { min-width:44px; font-size:26px; } .turnbadge { font-size:16px; padding:2px 12px; }
+  .chat { max-height:46vh; } .timer.on { position:sticky; top:8px; z-index:5; }
+  .tiles { gap:8px; } .tile { min-width:44px; min-height:44px; font-size:19px; padding:4px 12px; box-shadow:3px 3px 0 var(--ink); } .built { min-height:52px; font-size:20px; padding:8px 12px; }
+  .opts { gap:10px; } .opts label, .opts select { min-height:44px; }
+  .qhead { gap:10px; } .qhead select { font-size:17px; min-height:44px; } .title-badge { font-size:15px; padding:2px 12px; } .totstar { font-size:18px; } .qhead .muted { margin-left:0 !important; font-size:14px; }
+  .map { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .stage { min-height:132px; padding:8px 6px; box-shadow:3px 3px 0 var(--ink); } .stage.boss { grid-column:1 / -1; }
+  .hud { gap:8px 12px; font-size:16px; } .hearts { font-size:22px; } .prog { min-width:120px; height:18px; }
+  .questbar { padding:8px 12px; font-size:16px; } .questbar.on { gap:8px 12px; }
+  .overlay { padding:16px; } .ovbox { width:100%; max-height:100%; overflow:auto; padding:20px 16px; border-width:3px; box-shadow:5px 5px 0 var(--ink); } .ovbox h2 { font-size:28px; } .ovbox .bigstar { font-size:46px; } .cert { font-size:18px; padding:12px; }
+}
 </style>
 </head>
 <body>
